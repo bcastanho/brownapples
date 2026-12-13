@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>brownApples</title>
+<meta name="claude:search" content="An interactive regression playground for predicting AfD vote share across 400 German districts and four federal elections. Pick predictors from unemployment to wheat yields, household garbage and December births, toggle fixed effects and standard errors, and watch a counter of specifications tried. Includes a specification curve and a generator of mock paper abstracts that satirise whimsical-predictor research.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1710);--ink:light-dark(#14211a,#e7efe5);--mute:light-dark(#4f5f55,#a6b5aa);
+--field:light-dark(#1f4a2a,#14301c);--fieldink:#f2f7ef;--leaf:light-dark(#eef5e8,#16231a);--line:light-dark(#d5e0d2,#2a3b2e);
+--red:light-dark(#d32a3c,#ff5a69);--redbg:light-dark(#fde9eb,#3a1519);--ok:light-dark(#2c6e3a,#7fd08f);--card:light-dark(#ffffff,#132018)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:10px}
+h3{font-size:19px;margin-bottom:8px}
+p{margin:0 0 10px}
+a{color:inherit}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--field);color:var(--fieldink);padding-bottom:22px}
+header .top{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+header h1{font-size:clamp(38px,6vw,64px);font-weight:800;letter-spacing:-.02em}
+header p{max-width:760px;color:#d7e6d4;margin:10px 0 0}
+header p.sub{font-family:Archivo,Inter,sans-serif;font-size:clamp(18px,2.2vw,24px);font-weight:600;color:#fff;margin:6px 0 0}
+.apple{width:64px;height:64px;flex:none}
+.counter{margin-left:auto;text-align:right;font-family:Archivo,sans-serif}
+.counter b{display:block;font-size:44px;line-height:1}
+.counter span{font-size:14px;color:#cfe1cb}
+.counter .reset2{display:block;margin:4px 0 0 auto;background:transparent;border:1px solid #ffffff55;color:#fff;min-height:28px;padding:2px 10px;font-size:13px;font-weight:500}
+main.band{padding-top:22px}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--leaf);border-radius:14px;padding:18px}
+fieldset{border:0;margin:0 0 16px;padding:0}
+legend{font-weight:600;font-family:Archivo,sans-serif;font-size:16px;margin-bottom:6px;padding:0}
+label{display:flex;gap:8px;align-items:center;font-size:15px;min-height:30px;cursor:pointer}
+select{font:16px Inter,sans-serif;width:100%;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(--field);flex:none}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 16px;border-radius:10px;border:0;background:var(--field);color:var(--fieldink);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button.red{background:var(--red);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{color:var(--ink);font-size:13px;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);cursor:pointer;min-height:30px;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--field);color:var(--fieldink);border-color:var(--field)}
+.tag{font-size:12px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--line);color:var(--ink)}
+.tag.sim{background:var(--red);color:#fff}
+.small{font-size:13px;color:var(--mute)}
+.verdict{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:end;border-bottom:2px solid var(--line);padding-bottom:14px;margin-bottom:14px}
+.verdict .big{font-family:Archivo,sans-serif;font-size:clamp(30px,4.4vw,48px);font-weight:800;line-height:1}
+.verdict .big.sig{color:var(--red)}
+.verdict .what{font-size:15px;color:var(--mute);margin-top:6px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
+@media(max-width:560px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nums div{background:var(--leaf);border-radius:10px;padding:10px 12px}
+.nums b{display:block;font-family:Archivo,sans-serif;font-size:22px}
+.nums span{font-size:13px;color:var(--mute)}
+svg text{fill:var(--mute);font:12px Inter,sans-serif}
+#plot{width:100%;height:340px;display:block}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.note{background:var(--leaf);border-radius:10px;padding:10px 14px;font-size:14px;margin-top:12px}
+.paper{background:var(--card);border:1.5px solid var(--ink);border-radius:4px;padding:clamp(18px,3vw,34px);margin-top:20px;box-shadow:6px 6px 0 var(--red)}
+.paper .jr{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:14px}
+.paper h3{font-size:clamp(22px,2.6vw,30px);margin-bottom:6px}
+.paper .au{font-size:14px;color:var(--mute);margin-bottom:14px}
+.paper .abs{font-size:16px;max-width:72ch}
+.paper .abs b{font-family:Archivo,sans-serif}
+.paper .kw{font-size:14px;margin-top:10px}
+.paper .fn{font-size:13px;color:var(--mute);border-top:1px solid var(--line);margin-top:14px;padding-top:8px}
+.band.alt{background:var(--leaf)}
+.fork{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:14px 0}
+@media(max-width:700px){.fork{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fork div{background:var(--card);border-radius:12px;padding:14px}
+.fork b{display:block;font-family:Archivo,sans-serif;font-size:34px;line-height:1.1}
+.fork b.hot{color:var(--red)}
+.fork span{font-size:14px;color:var(--mute)}
+#pstrip{width:100%;height:110px;display:block}
+#curve{width:100%;height:520px;display:block}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+.tabs{background:var(--field);padding:0 max(4vw,16px);border-top:1px solid #ffffff22;position:sticky;top:0;z-index:5}
+.tabs a{color:#d7e6d4;text-decoration:none;font-weight:600;padding:12px 4px;margin-right:18px;min-height:44px;display:inline-flex;align-items:center;border-bottom:3px solid transparent}
+.tabs a[aria-current=page]{color:#fff;border-bottom-color:var(--red)}
+pre.rc{background:var(--leaf);border-radius:10px;padding:10px 14px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-x:auto;margin:8px 0}
+blockquote{margin:12px 0;padding:4px 0 4px 18px;border-left:4px solid var(--red);max-width:72ch}
+blockquote p{font-style:italic}
+.tabs button.lang{margin-left:auto;background:transparent;border:1.5px solid #ffffff55;color:#fff;min-height:34px;padding:4px 12px;font-size:14px}
+html[lang=de] [data-l=en],html[lang=en] [data-l=de]{display:none}
+footer.band{background:var(--field);color:#d7e6d4;font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <svg class="apple" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M32 18c-6-6-20-5-22 9-2 13 7 29 15 30 3 0 4-2 7-2s4 2 7 2c8-1 17-17 15-30-2-14-16-15-22-9z" fill="#8a5a33"/>
+        <path d="M32 18c-6-6-20-5-22 9-1 6 0 12 3 18 0-12 5-22 19-27z" fill="#b98455" opacity=".55"/>
+        <ellipse cx="41" cy="38" rx="7" ry="6" fill="#5a3518"/>
+        <ellipse cx="24" cy="46" rx="4" ry="3.2" fill="#5a3518" opacity=".85"/>
+        <circle cx="44" cy="26" r="2.4" fill="#5a3518" opacity=".8"/>
+        <path d="M32 19c0-6 2-10 5-13" stroke="#3e2712" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M35 12c4-6 12-7 15-5-2 5-9 8-15 5z" fill="#9a9b4a"/>
+      </svg>
+      <div>
+        <h1>brownApples</h1>
+        <p class="sub" data-de="Was erklärt den AfD-Stimmenanteil?">What predicts AfD vote share?</p>
+      </div>
+      <div class="counter" aria-live="polite"><b id="nSpecs">0</b><span data-de="Spezifikationen ausprobiert">specifications tried</span><button type="button" id="reset2" class="reset2" data-de="zurücksetzen">reset</button></div>
+    </div>
+    <p data-de="Ein Regressions-Spielplatz für den AfD-Stimmenanteil: 400 deutsche Kreise bei den Bundestagswahlen 2013 bis 2025 oder die 16 Länder bei Bundestags- und Landtagswahlen. Wähle Prädiktoren und fixe Effekte und behalte den Zähler im Blick: Jede neue Spezifikation ist eine weitere Abzweigung im Garten der Pfade. Wenn dein Hauptprädiktor signifikant wird, bekommst du das Abstract des Papers, das du jetzt schreiben könntest.">A regression playground for AfD vote share: 400 German districts at the 2013 to 2025 federal elections, or the 16 states at federal and Landtag elections. Choose predictors and fixed effects, and keep an eye on the counter: every new specification is another fork in the garden. If your main predictor comes out significant, you get the abstract of the paper you could now write.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections"><div class="wrap row"><a href="#play" id="t-play" data-de="Spielplatz">Playground</a><a href="#about" id="t-about" data-de="Über">About</a><a href="#data" id="t-data" data-de="Datenquellen">Data sources</a><button type="button" class="lang" id="langBtn" lang="de">Deutsch</button></div></nav>
+<div id="v-play">
+<main class="band">
+  <div class="wrap grid">
+    <form class="panel" id="ctl" autocomplete="off">
+      <fieldset>
+        <legend data-de="Ebene und Wahl">Level and election</legend>
+        <select id="level" aria-label="Level and election">
+          <option value="kreis" data-de="400 Kreise · Bundestag">400 districts · Bundestag</option>
+          <option value="BTW" selected data-de="16 Länder · Bundestag">16 states · Bundestag</option>
+          <option value="LTW" data-de="16 Länder · Landtag">16 states · Landtag</option>
+        </select>
+      </fieldset>
+      <fieldset>
+        <legend data-de="Hauptprädiktor">Main predictor</legend>
+        <select id="focal" aria-label="Main predictor"></select>
+        <p class="small" id="focalNote" style="margin-top:6px"></p>
+      </fieldset>
+      <fieldset>
+        <legend data-de="Kontrollvariablen">Controls</legend>
+        <div class="chips" id="ctrls"></div>
+      </fieldset>
+      <fieldset>
+        <legend data-de="Fixe Effekte">Fixed effects</legend>
+        <div id="feBox"></div>
+      </fieldset>
+      <fieldset>
+        <legend data-de="Standardfehler">Standard errors</legend>
+        <select id="se" aria-label="Standard errors"></select>
+      </fieldset>
+      <fieldset>
+        <legend data-de="Stichprobe">Sample</legend>
+        <select id="sample" aria-label="Sample">
+          <option value="all" selected data-de="Ganz Deutschland">All of Germany</option>
+          <option value="west" data-de="Nur West">West only</option>
+          <option value="east" data-de="Nur Ost (inkl. Berlin)">East only (incl. Berlin)</option>
+          <option value="rural" id="optRural" data-de="Nur Landkreise (ohne kreisfreie Städte)">Landkreise only (no cities)</option>
+        </select>
+        <div class="row" style="margin-top:8px" id="yrs"></div>
+      </fieldset>
+      <div class="row">
+        <button type="button" id="reset" class="ghost" data-de="Zähler zurücksetzen">Reset counter</button>
+      </div>
+    </form>
+
+    <section aria-label="Results">
+      <div class="verdict">
+        <div>
+          <div class="big" id="vBig">…</div>
+          <div class="what" id="vWhat"></div>
+        </div>
+        <div class="small" id="vStars" style="text-align:right"></div>
+      </div>
+      <div class="nums" id="nums"></div>
+      <svg id="plot" role="img" aria-label="Partial regression plot"></svg>
+      <p class="small" id="plotNote" data-de="Jeder Punkt ist eine Beobachtung, nachdem für fixe Effekte und Kovariaten kontrolliert wurde; die Linie ist die geschätzte Steigung.">Each dot is one observation after the fixed effects and covariates are controlled for; the line is the estimated slope.</p>
+      <div class="tbl"><table class="stack" id="coefs"></table></div>
+      <details id="rcBox"><summary data-de="Dieses Modell in R reproduzieren">Reproduce this model in R</summary><div id="rcode"></div></details>
+      <div id="paperSlot"></div>
+    </section>
+  </div>
+</main>
+
+<section class="band alt" id="forking">
+  <div class="wrap">
+    <h2 data-de="Der Garten der Pfade, die sich verzweigen">The garden of forking paths</h2>
+    <p style="max-width:760px" data-de="Jeder Versuch unten ist ein eigener Test. Selbst wenn keiner dieser Prädiktoren irgendetwas mit der AfD zu tun hätte, würde etwa jeder zwanzigste Versuch zufällig p&nbsp;&lt;&nbsp;0,05 erreichen, und Versuche kosten nichts.">Every try below is a separate test. Even if none of these predictors had anything to do with the AfD, about one in twenty tries would clear p&nbsp;&lt;&nbsp;0.05 by chance, and tries are cheap.</p>
+    <div class="fork">
+      <div><b id="fTries">0</b><span data-de="Spezifikationen ausprobiert">specifications tried</span></div>
+      <div><b id="fSig" class="hot">0</b><span data-de="mit p &lt; 0,05">came out p &lt; 0.05</span></div>
+      <div><b id="fExp">0</b><span data-de="rein zufällig zu erwarten, wenn nichts davon echt wäre">expected by chance alone if nothing were real</span></div>
+      <div><b id="fBon">0.05</b><span data-de="Bonferroni-Schwelle für so viele Versuche">Bonferroni threshold for this many tries</span></div>
+    </div>
+    <svg id="pstrip" role="img" aria-label="p-values of every specification tried"></svg>
+    <p class="small" data-de="Jeder Strich ist der p-Wert des Hauptprädiktors in einem Versuch, auf logarithmischer Skala. Rote Striche liegen unter 0,05; Striche links der gestrichelten Linie überstehen eine Bonferroni-Korrektur für die Zahl der Versuche.">Each tick is the p-value of the main predictor in one try, on a log scale. Red ticks cleared 0.05; ticks left of the dashed line survive a Bonferroni correction for the number of tries.</p>
+    <p class="small" style="max-width:780px;margin-top:8px" data-de="&lt;b&gt;Bonferroni-Korrektur:&lt;/b&gt; Wer k Tests macht und trotzdem höchstens 5 % Risiko eingehen will, irgendwo einen Zufallstreffer zu landen, muss jeden einzelnen Test gegen 0,05 / k prüfen. Nach 20 Versuchen ist die Schwelle also 0,0025. Die Korrektur ist streng, aber sie zeigt, wie schnell „signifikant“ bei vielen Versuchen seine Bedeutung verliert."><b>Bonferroni correction:</b> if you run k tests and want at most a 5% chance of any false positive among them, each test has to clear 0.05 / k instead of 0.05. After 20 tries the threshold is 0.0025. The correction is conservative, but it shows how quickly "significant" loses its meaning when you keep trying.</p>
+    <details>
+      <summary data-de="Alle Spezifikationen, die du ausprobiert hast">Every specification you tried</summary>
+      <div class="tbl"><table class="stack" id="hist"></table></div>
+    </details>
+  </div>
+</section>
+
+<section class="band" id="curveSec">
+  <div class="wrap">
+    <h2 id="curveTitle">Specification curve</h2>
+    <p style="max-width:780px" id="curveIntro"></p>
+    <div class="row" style="margin:10px 0 14px">
+      <button type="button" id="runCurve">Run them all</button>
+      <button type="button" id="hackIt" class="red" data-de="P-Hacking für mich">p-hack for me</button>
+      <span class="small" id="curveSum"></span>
+    </div>
+    <p class="small" style="max-width:780px" data-de="&lt;b&gt;Alle rechnen&lt;/b&gt; schätzt jede Kombination und zeigt sie als Kurve: das ehrliche Bild davon, wie stark das Ergebnis von den Entscheidungen abhängt. &lt;b&gt;P-Hacking für mich&lt;/b&gt; rechnet dieselben Modelle, sucht sich das mit dem kleinsten p-Wert aus und stellt es oben als dein Ergebnis ein, samt Abstract. Das ist es, was ein Paper tut, das nur seine beste Spezifikation berichtet."><b>Run all</b> estimates every combination and plots them as a curve: the honest picture of how much the result depends on the choices. <b>p-hack for me</b> runs the same models, picks the one with the smallest p-value and loads it above as your result, abstract included. That is what a paper does when it reports only its best specification.</p>
+    <svg id="curve" role="img" aria-label="Specification curve"></svg>
+  </div>
+</section>
+
+
+
+</div>
+<div id="v-about" hidden>
+<section class="band">
+  <div class="wrap" style="max-width:860px">
+    <div data-l="en">
+    <h2>About brownApples</h2>
+    <p><b>brownApples</b> lets you predict AfD vote share with whatever you like, at the level of the 400 districts or the 16 states, and see how much the answer depends on the choices you make on the way: fixed effects, standard errors, sample, controls, transformations and weights. The counter and the garden of forking paths keep score of how many specifications you have tried, and the specification curve runs them all at once.</p>
+    <p>It is meant for students: a place to play with regression and fixed effects, and to watch p-hacking happen in real time. The abstracts are generated in your browser from fixed templates; no real paper, author or journal is quoted.</p>
+    <p>It is inspired by Andrew Heiss's <a href="https://stats.andrewheiss.com/hack-your-way/">Hack your way</a>, built on US election data, and by FiveThirtyEight's "Hack Your Way to Scientific Glory", which is no longer online.</p>
+    <h3 style="margin-top:22px">How the estimation works</h3>
+    <p>Everything runs in your browser, in a small JavaScript engine written for this page: least squares with fixed effects, and classical, robust or clustered standard errors computed the way the R package fixest computes them. The results match fixest; <a href="#data">replicate.R</a> re-runs any model in R.</p>
+    <h3 style="margin-top:22px">Who made this</h3>
+    <p><b><a href="https://bcastanho.github.io">Bruno Castanho Silva</a></b>, a political scientist who spends too much time looking at problematic regression tables.</p>
+    </div>
+    <div data-l="de">
+    <h2>Über brownApples</h2>
+    <p>Mit <b>brownApples</b> kannst du den AfD-Stimmenanteil mit allem vorhersagen, was dir einfällt, auf Ebene der 400 Kreise oder der 16 Länder, und sehen, wie stark das Ergebnis von den Entscheidungen auf dem Weg abhängt: fixe Effekte, Standardfehler, Stichprobe, Kontrollvariablen, Transformationen und Gewichte. Der Zähler und der Garten der Pfade halten fest, wie viele Spezifikationen du ausprobiert hast, und die Spezifikationskurve rechnet sie alle auf einmal.</p>
+    <p>Gedacht ist es für Studierende: ein Ort, um mit Regression und fixen Effekten zu spielen und P-Hacking in Echtzeit zu beobachten. Die Abstracts werden in deinem Browser aus festen Vorlagen erzeugt; kein echtes Paper, keine echte Autorin, kein echtes Journal wird zitiert.</p>
+    <p>Inspiriert ist die Seite von Andrew Heiss' <a href="https://stats.andrewheiss.com/hack-your-way/">Hack your way</a> mit Daten zu US-Wahlen und von „Hack Your Way to Scientific Glory“ von FiveThirtyEight, das nicht mehr online ist.</p>
+    <h3 style="margin-top:22px">Wie geschätzt wird</h3>
+    <p>Alles läuft in deinem Browser, in einer kleinen JavaScript-Engine, die für diese Seite geschrieben wurde: Kleinste Quadrate mit fixen Effekten und klassische, robuste oder geclusterte Standardfehler, berechnet wie im R-Paket fixest. Die Ergebnisse stimmen mit fixest überein; <a href="#data">replicate.R</a> rechnet jedes Modell in R nach.</p>
+    <h3 style="margin-top:22px">Wer das gemacht hat</h3>
+    <p><b><a href="https://bcastanho.github.io">Bruno Castanho Silva</a></b>, Politikwissenschaftler, der zu viel Zeit mit problematischen Regressionstabellen verbringt.</p>
+    </div>
+  </div>
+</section>
+</div>
+<div id="v-data" hidden>
+<section class="band">
+  <div class="wrap">
+    <h2 data-de="Woher die Zahlen kommen">Where the numbers come from</h2>
+    <p style="max-width:780px" data-de="Jeder Prädiktor ist echt, amtlich und öffentlich. Kreisdaten werden den Wahlen nach Jahr zugeordnet: 2013, 2017 und 2021 nutzen Daten aus dem jeweiligen Jahr, die Wahl im Februar 2025 nutzt 2024 (INKAR-Kovariaten: letztes verfügbares Jahr, 2022 oder 2023). Zählgrößen werden je Einwohner mit der Kreisbevölkerung am 31. Dezember berechnet. Ostdeutschland umfasst die fünf östlichen Länder und Berlin.">Every predictor is real, official and public. District data are matched to elections by year: 2013, 2017 and 2021 use that year's data, the February 2025 election uses 2024 (INKAR covariates: latest year available, 2022 or 2023). Counts are per inhabitant using the district population on 31 December. East Germany means the five eastern states and Berlin.</p>
+    <div class="tbl"><table class="stack" id="prov"></table></div>
+    <div data-l="en">
+    <div class="note"><b>Apples.</b> Destatis publishes apple harvests by state only (table 41243-0012, harvest by apple variety, annual since 2007; 41243-0010 for all tree fruit), so apples appear only in the state-level views.</div>
+    <div class="note"><b>State level.</b> Bundestag shares are the district results summed to states; Landtag shares are GERDA's municipal results summed to states, using the list (second) vote; Baden-Württemberg has a single vote, and Bavaria's figure is the Gesamtstimmen, first and second votes combined (38 elections from Hessen 2013 to Hamburg 2025; Bremen 2023 is missing because the AfD was not on the ballot, and the 2026 elections are not in it yet). Each election is matched to the previous calendar year's harvest, unemployment rate (Destatis 13211-0007) and population (12411-0010), so the harvest is always in before the vote. GDP, foreigners and Abitur are district INKAR values averaged to states by population. Landtag elections fall in different years by state, so the time fixed effect is the election period (2013–16, 2017–20, 2021–25).</div>
+    <div class="note"><b>Boundaries.</b> AfD second-vote shares come from GERDA, aggregated from municipalities harmonised to 2025 district boundaries. For the 2013 regional statistics, the former districts of Göttingen and Osterode am Harz are summed into today's Göttingen, and Eisenach into the Wartburgkreis. Crop yields are suppressed for districts with little farmland, so samples shrink when you use them.</div>
+    <div class="note"><b>Replicate.</b> <a href="replicate.R" download>replicate.R</a> downloads the two datasets this page uses, lists where every variable comes from, and re-estimates any model with the R package fixest; the playground shows the matching <code>fa_model()</code> call under each result. The scripts that built the datasets from the raw downloads are in the <a href="https://github.com/bcastanho/brownapples">GitHub repository</a>.</div>
+    <div class="note"><b>Licences.</b> GERDA is released under CC0 1.0 (Harvard Dataverse, doi:10.7910/DVN/MD1E0J). Regionaldatenbank and GENESIS-Online data are © Statistische Ämter des Bundes und der Länder, under the Datenlizenz Deutschland – Namensnennung – Version 2.0 (dl-de/by-2-0). INKAR indicators © BBSR Bonn. This page publishes only derived district- and state-level aggregates.</div>
+    </div>
+    <div data-l="de">
+    <div class="note"><b>Äpfel.</b> Destatis veröffentlicht Apfelernten nur nach Ländern (Tabelle 41243-0012, Ernte nach Apfelsorten, jährlich seit 2007; 41243-0010 für alles Baumobst), deshalb gibt es Äpfel nur in den Länderansichten.</div>
+    <div class="note"><b>Länderebene.</b> Bundestagsanteile sind die Kreisergebnisse, summiert auf Länder; Landtagsanteile sind die Gemeindeergebnisse aus GERDA, summiert auf Länder, auf Basis der Listen- bzw. Zweitstimme; Baden-Württemberg hat nur eine Stimme, und für Bayern sind es die Gesamtstimmen aus Erst- und Zweitstimme (38 Wahlen von Hessen 2013 bis Hamburg 2025; Bremen 2023 fehlt, weil die AfD nicht auf dem Stimmzettel stand, und die Wahlen von 2026 sind noch nicht enthalten). Jeder Wahl werden Ernte, Arbeitslosenquote (Destatis 13211-0007) und Bevölkerung (12411-0010) des vorangegangenen Kalenderjahres zugeordnet, die Ernte ist also immer vor der Wahl eingefahren. BIP, Ausländeranteil und Abitur sind INKAR-Kreiswerte, nach Bevölkerung auf Länder gemittelt. Landtagswahlen finden je nach Land in unterschiedlichen Jahren statt, deshalb ist der zeitliche fixe Effekt die Wahlperiode (2013–16, 2017–20, 2021–25).</div>
+    <div class="note"><b>Gebietsstand.</b> Die AfD-Zweitstimmenanteile stammen aus GERDA, aggregiert aus Gemeinden, harmonisiert auf den Kreisgebietsstand 2025. Für die Regionalstatistik von 2013 werden die früheren Kreise Göttingen und Osterode am Harz zum heutigen Göttingen und Eisenach zum Wartburgkreis zusammengefasst. Ernteerträge werden für Kreise mit wenig Ackerfläche unterdrückt, die Stichprobe schrumpft also, wenn du sie verwendest.</div>
+    <div class="note"><b>Replikation.</b> <a href="replicate.R" download>replicate.R</a> lädt die beiden Datensätze dieser Seite herunter, dokumentiert die Herkunft jeder Variable und schätzt jedes Modell mit dem R-Paket fixest neu; der Spielplatz zeigt unter jedem Ergebnis den passenden Aufruf von <code>fa_model()</code>. Die Skripte, die die Datensätze aus den Rohdaten gebaut haben, liegen im <a href="https://github.com/bcastanho/brownapples">GitHub-Repository</a>.</div>
+    <div class="note"><b>Lizenzen.</b> GERDA steht unter CC0 1.0 (Harvard Dataverse, doi:10.7910/DVN/MD1E0J). Daten aus der Regionaldatenbank und GENESIS-Online: © Statistische Ämter des Bundes und der Länder, Datenlizenz Deutschland – Namensnennung – Version 2.0 (dl-de/by-2-0). INKAR-Indikatoren © BBSR Bonn. Diese Seite veröffentlicht nur abgeleitete Aggregate auf Kreis- und Länderebene.</div>
+    </div>
+  </div>
+</section>
+
+</div>
+<footer class="band">
+  <div class="wrap">
+    <p class="small" style="color:#cfe1cb;margin:0" data-de="Wahldaten: Heddesheimer, Hilbig, Sichart und Wiedemann (2025), GERDA, Scientific Data 12: 618. Kovariaten: BBSR INKAR 2025 über das R-Paket gerda. Regional- und Landesstatistik: Regionaldatenbank Deutschland und GENESIS-Online, Statistische Ämter des Bundes und der Länder / Destatis.">Election data: Heddesheimer, Hilbig, Sichart and Wiedemann (2025), GERDA, Scientific Data 12: 618. Covariates: BBSR INKAR 2025 via the gerda R package. Regional and state statistics: Regionaldatenbank Deutschland and GENESIS-Online, Statistische Ämter des Bundes und der Länder / Destatis.</p>
+  </div>
+</footer>
+
+<script src="engine.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (x, d = 3) => {
+  if (x == null || !isFinite(x)) return '–';
+  const a = Math.abs(x);
+  if (a !== 0 && (a < 0.001 || a >= 1e5)) return loc(x.toExponential(2));
+  return loc(x.toFixed(a >= 100 ? 1 : d));
+};
+const loc = t => LANG === 'de' ? String(t).replace(/\./g, ',') : String(t);
+const fmtP = p => p < 0.0001 ? loc('< 0.0001') : loc(p.toFixed(4));
+
+// ---------- language ----------
+let LANG = (() => { try { const l = localStorage.getItem('fa_lang'); if (l) return l; } catch (e) {} return /^de/i.test(navigator.language || '') ? 'de' : 'en'; })();
+const tr = (en, de) => LANG === 'de' ? de : en;
+const lab = v => LANG === 'de' ? v.de : v.label;
+const SHORT = { unemployment_rate: ['Unemployment', 'Arbeitslosigkeit'], unemp: ['Unemployment', 'Arbeitslosigkeit'], youth_unemployment_rate: ['Youth unemployment', 'Jugendarbeitslosigkeit'], gdp_per_capita: ['GDP', 'BIP'], share_low_income_hh: ['Poverty', 'Armut'], share_foreign: ['Foreigners', 'Ausländer'], median_age: ['Age', 'Alter'], share_abitur: ['Abitur', 'Abitur'], share_secondary_sector: ['Industry', 'Industrie'], pop_k: ['Population', 'Bevölkerung'], pop_m: ['Population', 'Bevölkerung'], birth_rate: ['Births', 'Geburten'], east: ['East', 'Osten'],
+  y_wheat: ['Wheat', 'Weizen'], sy_wheat: ['Wheat', 'Weizen'], y_potato: ['Potatoes', 'Kartoffeln'], sy_potato: ['Potatoes', 'Kartoffeln'], y_rapeseed: ['Rapeseed', 'Raps'], cemetery_m2: ['Cemeteries', 'Friedhöfe'], marr_june: ['June weddings', 'Junihochzeiten'], waste_total: ['Waste', 'Müll'], waste_household: ['Bulky waste', 'Sperrmüll'], waste_biobin: ['Compost', 'Biotonne'], waste_recycling: ['Recycling', 'Wertstoffe'], tour_nights: ['Tourists', 'Touristen'], tour_beds: ['Tourist beds', 'Gästebetten'], acc_total: ['Accidents', 'Unfälle'], acc_killed: ['Road deaths', 'Verkehrstote'], acc_injured: ['Road injuries', 'Verletzte'], birth_dec: ['December babies', 'Dezemberkinder'], birth_capricorn: ['January babies', 'Januarkinder'],
+  sf_apples: ['Apples', 'Äpfel'], sf_pears: ['Pears', 'Birnen'], sf_sweetcherry: ['Sweet cherries', 'Süßkirschen'], sf_sourcherry: ['Sour cherries', 'Sauerkirschen'], sf_plums: ['Plums', 'Pflaumen'], sf_mirabelle: ['Mirabelles', 'Mirabellen'] };
+const shortOf = v => SHORT[v.k] ? tr(...SHORT[v.k]) : v.k.startsWith('sa_') ? v.label.replace(' apple harvest', '') : lab(v);
+const unitOf = v => LANG === 'de' ? v.ude : v.unit;
+
+// ---------- catalogue ----------
+const SRC = {
+  inkar: ['INKAR 2025 (BBSR) via gerda', 'INKAR 2025 (BBSR) über gerda'],
+  crop: ['Regionaldatenbank 41241-01-03-4, harvest statistics', 'Regionaldatenbank 41241-01-03-4, Ernteberichterstattung'],
+  waste: ['Regionaldatenbank 32121-01-02-4, household waste', 'Regionaldatenbank 32121-01-02-4, Haushaltsabfälle'],
+  tour: ['Regionaldatenbank 45412-01-02-4 / -01-03-4, tourism', 'Regionaldatenbank 45412-01-02-4 / -01-03-4, Tourismus'],
+  acc: ['Regionaldatenbank 46241-01-03-4 / -01-04-4, road accidents', 'Regionaldatenbank 46241-01-03-4 / -01-04-4, Straßenverkehrsunfälle'],
+  birth: ['Regionaldatenbank 12612-03-01-4, births by month', 'Regionaldatenbank 12612-03-01-4, Geburten nach Monat'],
+  marr: ['Regionaldatenbank 12611-02-01-4, marriages by month', 'Regionaldatenbank 12611-02-01-4, Eheschließungen nach Monat'],
+  land: ['Regionaldatenbank 33111-01-01-4 (2013), 33111-02-01-4 and -02-02-4 (2017 on), land use', 'Regionaldatenbank 33111-01-01-4 (2013), 33111-02-01-4 und -02-02-4 (ab 2017), Flächennutzung'],
+  pop: ['Regionaldatenbank 12411-01-01-4, population', 'Regionaldatenbank 12411-01-01-4, Bevölkerung'],
+  s_apple: ['Destatis 41243-0012, harvest by apple variety (previous year)', 'Destatis 41243-0012, Ernte nach Apfelsorten (Vorjahr)'],
+  s_fruit: ['Destatis 41243-0010, tree fruit harvest (previous year)', 'Destatis 41243-0010, Baumobsternte (Vorjahr)'],
+  s_crop: ['Destatis 41241-0010, field crop yields (previous year)', 'Destatis 41241-0010, Hektarerträge (Vorjahr)'],
+  s_unemp: ['Destatis 13211-0007, unemployment (previous year)', 'Destatis 13211-0007, Arbeitslosigkeit (Vorjahr)'],
+  s_pop: ['Destatis 12411-0010, population', 'Destatis 12411-0010, Bevölkerung'],
+  s_inkar: ['INKAR district values, population-weighted to states', 'INKAR-Kreiswerte, bevölkerungsgewichtet auf Länder'],
+  def: ['Definition: the five eastern states and Berlin', 'Definition: die fünf östlichen Länder und Berlin']
+};
+const srcOf = k => SRC[k][LANG === 'de' ? 1 : 0];
+const mk = ([k, label, unit, grp, src, de, ude]) => ({ k, label, unit, grp, src, de, ude });
+const V = [
+  // social science
+  ['unemployment_rate','Unemployment rate','%','soc','inkar','Arbeitslosenquote','%'],
+  ['youth_unemployment_rate','Youth unemployment rate','%','soc','inkar','Jugendarbeitslosenquote','%'],
+  ['gdp_per_capita','GDP per capita','€1,000','soc','inkar','BIP pro Kopf','1.000 €'],
+  ['share_low_income_hh','Low-income households','%','soc','inkar','Haushalte mit niedrigem Einkommen','%'],
+  ['share_foreign','Foreign nationals','% of pop.','soc','inkar','Ausländeranteil','% der Bev.'],
+  ['median_age','Median age','years','soc','inkar','Medianalter','Jahre'],
+  ['share_abitur','School leavers with Abitur','%','soc','inkar','Schulabgänger mit Abitur','%'],
+  ['share_secondary_sector','Manufacturing share of value added','%','soc','inkar','Industrieanteil an der Wertschöpfung','%'],
+  ['pop_k','Population','1,000s','soc','pop','Bevölkerung','Tsd.'],
+  ['birth_rate','Births','per 1,000 inh.','soc','birth','Geburten','je 1.000 Einw.'],
+  ['east','East Germany (incl. Berlin)','dummy','soc','def','Ostdeutschland (inkl. Berlin)','Dummy'],
+  // whimsical but real
+  ['y_wheat','Winter wheat yield','dt/ha','whim','crop','Winterweizenertrag','dt/ha'],
+  ['y_potato','Potato yield','dt/ha','whim','crop','Kartoffelertrag','dt/ha'],
+  ['y_rapeseed','Rapeseed yield','dt/ha','whim','crop','Rapsertrag','dt/ha'],
+  ['cemetery_m2','Cemetery area','m² per inh.','whim','land','Friedhofsfläche','m² je Einw.'],
+  ['marr_june','Weddings in June','% of weddings','whim','marr','Hochzeiten im Juni','% der Hochzeiten'],
+  ['waste_total','Household waste','kg per inh.','whim','waste','Haushaltsabfälle','kg je Einw.'],
+  ['waste_household','Residual and bulky waste','kg per inh.','whim','waste','Haus- und Sperrmüll','kg je Einw.'],
+  ['waste_biobin','Organic bin waste','kg per inh.','whim','waste','Biotonne','kg je Einw.'],
+  ['waste_recycling','Separately collected recyclables','kg per inh.','whim','waste','Getrennt gesammelte Wertstoffe','kg je Einw.'],
+  ['tour_nights','Tourist overnight stays','per inh.','whim','tour','Gästeübernachtungen','je Einw.'],
+  ['tour_beds','Tourist beds','per 1,000 inh.','whim','tour','Gästebetten','je 1.000 Einw.'],
+  ['acc_total','Road accidents','per 1,000 inh.','whim','acc','Verkehrsunfälle','je 1.000 Einw.'],
+  ['acc_killed','Road deaths','per 100,000 inh.','whim','acc','Verkehrstote','je 100.000 Einw.'],
+  ['acc_injured','People injured on roads','per 1,000 inh.','whim','acc','Verletzte im Straßenverkehr','je 1.000 Einw.'],
+  ['birth_dec','Births in December','% of births','whim','birth','Geburten im Dezember','% der Geburten'],
+  ['birth_capricorn','Births in January','% of births','whim','birth','Geburten im Januar','% der Geburten'],
+  ].map(mk);
+const VARIETIES = [['elst','Elstar'],['jogo','Jonagold'],['jogr','Jonagored'],['jopr','Jonaprince'],['brae','Braeburn'],['gala','Gala'],['bosk','Boskoop'],['gdel','Golden Delicious'],['pino','Pinova'],['topa','Topaz'],['kanz','Kanzi'],['well','Wellant'],['shpi','Shampion'],['idar','Idared'],['coxo','Cox Orange'],['coxh','Holsteiner Cox'],['rubi','Rubinette'],['delb','Delbarestivale'],['berl','Berlepsch'],['fuji','Fuji']];
+const VS = [
+  ['unemp','Unemployment rate','%','soc','s_unemp','Arbeitslosenquote','%'],
+  ['gdp_per_capita','GDP per capita','€1,000','soc','s_inkar','BIP pro Kopf','1.000 €'],
+  ['share_foreign','Foreign nationals','% of pop.','soc','s_inkar','Ausländeranteil','% der Bev.'],
+  ['share_abitur','School leavers with Abitur','%','soc','s_inkar','Schulabgänger mit Abitur','%'],
+  ['pop_m','Population','millions','soc','s_pop','Bevölkerung','Mio.'],
+  ['east','East Germany (incl. Berlin)','dummy','soc','def','Ostdeutschland (inkl. Berlin)','Dummy'],
+  ['sf_apples','Apple harvest, all varieties','t per 1,000 inh.','apple','s_fruit','Apfelernte, alle Sorten','t je 1.000 Einw.'],
+  ...VARIETIES.map(([c, n]) => ['sa_' + c, n + ' apple harvest', 't per 1,000 inh.', 'apple', 's_apple', n + '-Apfelernte', 't je 1.000 Einw.']),
+  ['sf_pears','Pear harvest','t per 1,000 inh.','whim','s_fruit','Birnenernte','t je 1.000 Einw.'],
+  ['sf_sweetcherry','Sweet cherry harvest','t per 1,000 inh.','whim','s_fruit','Süßkirschenernte','t je 1.000 Einw.'],
+  ['sf_sourcherry','Sour cherry harvest','t per 1,000 inh.','whim','s_fruit','Sauerkirschenernte','t je 1.000 Einw.'],
+  ['sf_plums','Plum harvest','t per 1,000 inh.','whim','s_fruit','Pflaumenernte','t je 1.000 Einw.'],
+  ['sf_mirabelle','Mirabelle harvest','t per 1,000 inh.','whim','s_fruit','Mirabellenernte','t je 1.000 Einw.'],
+  ['sy_wheat','Winter wheat yield','dt/ha','whim','s_crop','Winterweizenertrag','dt/ha'],
+  ['sy_potato','Potato yield','dt/ha','whim','s_crop','Kartoffelertrag','dt/ha']
+].map(mk);
+const VKk = Object.fromEntries(V.map(v => [v.k, v])), VKs = Object.fromEntries(VS.map(v => [v.k, v]));
+let VK = VKk;
+const THEME_OF = { sy_wheat: 'y_wheat', sy_potato: 'y_potato', unemp: 'unemployment_rate', pop_m: 'pop_k' };
+// fixed-effect and SE options: [key, English, German, on by default]
+const LEVELS = {
+  kreis: { fe: [['ags', 'District (Kreis)', 'Kreis', true], ['year', 'Election year', 'Wahljahr', true], ['st', 'State (Land)', 'Land', false], ['sy', 'State × year', 'Land × Jahr', false]], se: ['cl_ags', 'cl_st', 'hc1', 'iid'], focal: 'y_wheat',
+    curveFE: [[['none', 'keine'], []], [['year', 'Jahr'], ['year']], [['district + year', 'Kreis + Jahr'], ['ags', 'year']], [['state + year', 'Land + Jahr'], ['st', 'year']], [['district + state×year', 'Kreis + Land×Jahr'], ['ags', 'sy']]], curveSE: ['iid', 'hc1', 'cl_ags', 'cl_st'] },
+  BTW: { fe: [['st', 'State (Land)', 'Land', true], ['year', 'Election year', 'Wahljahr', true]], se: ['cl_st', 'hc1', 'iid'], focal: 'sf_apples',
+    curveFE: [[['none', 'keine'], []], [['year', 'Jahr'], ['year']], [['state', 'Land'], ['st']], [['state + year', 'Land + Jahr'], ['st', 'year']]], curveSE: ['iid', 'hc1', 'cl_st'] },
+  LTW: { fe: [['st', 'State (Land)', 'Land', true], ['cycle', 'Election period', 'Wahlperiode', true]], se: ['cl_st', 'hc1', 'iid'], focal: 'sf_apples',
+    curveFE: [[['none', 'keine'], []], [['period', 'Periode'], ['cycle']], [['state', 'Land'], ['st']], [['state + period', 'Land + Periode'], ['st', 'cycle']]], curveSE: ['iid', 'hc1', 'cl_st'] }
+};
+const SE_OPT = { cl_ags: ['Clustered by district', 'Geclustert nach Kreis'], cl_st: ['Clustered by state (16 clusters)', 'Geclustert nach Land (16 Cluster)'], hc1: ['Heteroskedasticity-robust (HC1)', 'Heteroskedastizitätsrobust (HC1)'], iid: ['Classical (iid)', 'Klassisch (iid)'] };
+let LEVEL = 'kreis';
+const CONTROL_SETS = () => {
+  const u = LEVEL === 'kreis' ? 'unemployment_rate' : 'unemp';
+  return { none: [], econ: [u, 'gdp_per_capita'], demo: ['share_foreign', 'share_abitur'], both: [u, 'gdp_per_capita', 'share_foreign', 'share_abitur'] };
+};
+
+// ---------- satire: theory fragments ----------
+const APPLE_ORIGIN = {
+  apple_elstar: ['Elstar', 'a Dutch-bred cultivar', 'cross-border pomological dependency'],
+  apple_boskoop: ['Boskoop', 'a tart heritage variety', 'heritage-taste nostalgia'],
+  apple_jonagold: ['Jonagold', 'an American-bred hybrid', 'transatlantic cultivar anxiety'],
+  apple_braeburn: ['Braeburn', 'a cultivar from New Zealand', 'antipodean orchard displacement'],
+  apple_gala: ['Gala', 'a globalised supermarket staple', 'supermarket-shelf alienation'],
+  apple_pinklady: ['Pink Lady', 'a trademarked Australian club variety', 'licensed-fruit resentment']
+};
+const T = {
+  apple: {
+    title: ['The Fruit of Discontent', 'Bitter Harvest', 'Rotten to the Core?', 'Harvest Shocks and Rural Discontent', 'Orchards of Resentment'],
+    pos: ['a political-economy account of overproduction, in which bumper harvests depress farm-gate prices, squeeze orchard incomes and feed a sense among growers that markets and Brussels work against them',
+          'theories of rural status threat, in which good years for large commercial orchards coincide with the decline of small family growers'],
+    neg: ['an economic-voting account of harvest shocks: poor harvests, from late frost to drought, cut rural incomes and are blamed on those in power, a grievance the radical right is well placed to mobilise',
+          'the rural-discontent literature, in which bad seasons make the countryside\'s dependence on weather, subsidies and distant markets visible and deepen the feeling of being left behind',
+          'climate-shock politics: harvest failures make the costs of climate change tangible, yet voters punish the parties associated with climate policy rather than reward those promising to address it'],
+    kw: ['rural discontent', 'harvest shocks', 'economic voting', 'agricultural politics', 'radical right']
+  },
+  y_wheat: { title: ["Separating the Wheat from the Chaff", "Grains of Resentment", "Bread and Circuses Revisited"], pos: ["a price-shock mechanism: bumper grain harvests coincide with falling producer prices, cutting farm incomes in wheat-growing districts and feeding the producer protest that the radical right has courted since the 2023–24 farmer protests", "agrarian structural change: high-yield districts are those where farm consolidation is furthest advanced, with fewer farms, fewer jobs and emptier villages"], neg: ["an income channel: good harvests raise farm incomes and local spending, easing the economic insecurity that drives protest voting", "retrospective economic voting in farming communities, where a good year is credited to the status quo"], kw: ["agrarian politics", "farm incomes", "rural discontent", "radical right"] },
+  y_potato: { title: ["Tuber Populism", "Hot Potato"], pos: ["buyer concentration: potato growing runs on contracts with a handful of large processors, and the resulting dependence breeds resentment against distant economic power"], neg: ["a stabilising income channel: high yields in a contract crop secure rural household budgets"], kw: ["contract farming", "market power", "rural economy"] },
+  y_rapeseed: { title: ["Yellow Fields, Blue Ballots", "Mellow Yellow?"], pos: ["the local politics of the energy transition: rapeseed monocultures tied to biofuel policy make climate policy a visible, contested presence in the landscape"], neg: ["a material stake in the energy transition: farmers who earn from biodiesel feedstock have less reason to oppose green policy"], kw: ["energy transition", "land use", "biofuels"] },
+  cemetery_m2: { title: ["Grave Concerns", "Dead Certain?", "Six Feet Under, Far Right Over"], pos: ["demographic decline: cemetery area per inhabitant grows where populations age and shrink, and the out-migration of the young leaves an electorate more receptive to radical-right appeals", "perceived state retreat: municipalities struggling to maintain cemeteries and other public spaces signal declining local public goods"], neg: ["civic infrastructure: well-kept public green spaces as sites of community life that sustain trust in local institutions"], kw: ["demographic decline", "local public goods", "shrinking regions"] },
+  marr_june: { title: ["Wedding Bells, Ballot Spells", "June Brides and the Radical Right", "Till Death Do Us Vote"], pos: ["traditional family norms: the concentration of weddings in conventional months proxies for the social conservatism that the radical right mobilises"], neg: ["local social integration: weddings are dense social events that strengthen community ties, a known buffer against radical-right support"], kw: ["family values", "traditionalism", "social capital"] },
+  waste_total: { title: ["Trash Talk", "Garbage In, Garbage Out", "Wasted Votes"], pos: ["disorder and neglect cues: visible refuse signals declining local services, in line with work on perceived state retreat and radical-right voting"], neg: ["an affluence channel: household waste tracks consumption and income, and with them economic security"], kw: ["local services", "disorder cues", "state retreat"] },
+  waste_household: { title: ["Sperrmüll and the Far Right", "Bulky Resentments"], pos: ["visible disorder: bulky waste on the street as a cue of neighbourhood decline"], neg: ["residential turnover: clear-outs mark mobile, more diverse neighbourhoods"], kw: ["neighbourhood decline", "disorder cues", "residential mobility"] },
+  waste_biobin: { title: ["Compost Politics", "Rotten Votes"], pos: ["backlash against regulatory burden: mandatory organic-waste separation as an everyday experience of top-down environmental rules"], neg: ["environmental norms: high separation rates reflect civic compliance and post-material values"], kw: ["environmental regulation", "backlash", "civic norms"] },
+  waste_recycling: { title: ["Yellow Bags, Blue Voters", "Sorting Out the Right"], pos: ["compliance fatigue: the weekly chore of environmental regulation as a source of anti-establishment sentiment"], neg: ["civic compliance as a marker of post-material values"], kw: ["environmental regulation", "compliance", "post-materialism"] },
+  tour_nights: { title: ["Strangers in the Night", "Wish You Were Here (But Not Too Long)"], pos: ["brief, commercial encounters with outsiders, which sharpen group boundaries rather than reduce prejudice"], neg: ["intergroup contact: regular exposure to visitors lowers perceived threat and raises openness"], kw: ["tourism", "contact hypothesis", "host communities"] },
+  tour_beds: { title: ["Beds of Discontent", "Room for Resentment"], pos: ["overtourism grievances: housing and local services perceived as captured by visitors"], neg: ["economic dependence on visitors, which raises the local cost of an exclusionary image"], kw: ["overtourism", "local economy", "housing"] },
+  acc_total: { title: ["Crash Course", "Collision Politics", "Road Rage at the Ballot Box"], pos: ["infrastructure neglect: accident rates as a visible marker of underinvestment in rural roads and the state’s retreat from peripheral areas"], neg: ["a connectivity channel: high-traffic districts are better connected and more economically integrated"], kw: ["infrastructure", "state retreat", "peripheral regions"] },
+  acc_killed: { title: ["Deadly Roads, Angry Votes", "Highway to the Right"], pos: ["mortality salience: local road deaths raise threat sensitivity, which psychological research links to worldview defence"], neg: ["local solidarity after tragedies, which strengthens community ties"], kw: ["threat", "mortality salience", "rural roads"] },
+  acc_injured: { title: ["Bruised Democracy", "Walking Wounded"], pos: ["perceived insecurity and the demand for law and order"], neg: ["contact with emergency services, which can raise trust in state capacity"], kw: ["insecurity", "public services", "trust"] },
+  birth_dec: { title: ["Born to Be Right?", "Christmas Babies and the Radical Right"], pos: ["compositional differences: birth seasonality varies with parental education and income, so December births proxy for local social structure"], neg: ["compositional differences: birth timing tracks family planning among higher-educated parents"], kw: ["birth seasonality", "social structure", "composition"] },
+  birth_capricorn: { title: ["The Capricorn Effect", "New Year, New Right?"], pos: ["compositional differences: January births are more common among less-educated mothers, making them a proxy for local social structure"], neg: ["planned family timing as a marker of middle-class composition"], kw: ["birth seasonality", "social structure", "composition"] },
+  _soc: { title: ['Left Behind, Turning Right?', 'Places That Don\'t Matter Revisited', 'The Geography of Discontent'], pos: ['theories of relative deprivation and status threat, under which {var} marks places that feel left behind'], neg: ['modernisation theory, under which {var} signals the resources and exposure that buffer against radical-right appeals'], kw: ['place-based resentment', 'left-behind places', 'radical right'] },
+  unemployment_rate: { title: ['Jobless and Angry?', 'The Labour Market Roots of Radical-Right Support'], pos: ['economic grievance theory: joblessness breeds resentment that the radical right channels'], neg: ['the welfare-state cushioning hypothesis, or perhaps the counter-intuitive finding that the unemployed simply stay home'], kw: ['economic grievance', 'unemployment', 'labour markets'] },
+  youth_unemployment_rate: { title: ['No Future, No Mainstream', 'Generation Precarious'], pos: ['blocked-mobility theory: young people locked out of work turn against the parties in charge'], neg: ['out-migration of disaffected youth, which leaves behind a more settled electorate'], kw: ['youth', 'precarity', 'blocked mobility'] },
+  gdp_per_capita: { title: ['Rich Places, Angry Voters?', 'It\'s (Not) the Economy, Stupid'], pos: ['the wealth-protection hypothesis: affluent places vote to defend what they have'], neg: ['classic economic voting: prosperity breeds satisfaction with the mainstream'], kw: ['regional prosperity', 'economic voting', 'affluence'] },
+  share_low_income_hh: { title: ['Poverty and the Populist Radical Right', 'Counting Pennies, Casting Protest'], pos: ['material deprivation as fuel for anti-elite mobilisation'], neg: ['the political withdrawal of the poor, who abstain rather than protest'], kw: ['poverty', 'deprivation', 'turnout'] },
+  share_foreign: { title: ['Contact or Threat?', 'Halo Effects Revisited'], pos: ['group threat theory: a larger out-group heightens perceived competition'], neg: ['intergroup contact theory, with a nod to the halo effect around diverse places'], kw: ['group threat', 'contact hypothesis', 'immigration'] },
+  median_age: { title: ['Greying Germany', 'The Age of Resentment'], pos: ['demographic decline and the politics of shrinking places'], neg: ['older voters\' attachment to the established parties of the Bonn republic'], kw: ['ageing', 'demographic change', 'shrinking regions'] },
+  share_abitur: { title: ['The Educational Divide', 'Diplomas and Discontent'], pos: ['credential competition in districts where the educated meet the left-behind'], neg: ['the liberalising effect of education'], kw: ['education', 'cleavages', 'diploma democracy'] },
+  share_secondary_sector: { title: ['Rust and Resentment', 'Factory Floors, Far Right'], pos: ['deindustrialisation anxiety among manufacturing workers'], neg: ['industrial unionism and its social-democratic heritage'], kw: ['manufacturing', 'deindustrialisation', 'unions'] },
+  pop_k: { title: ['Size Matters', 'Small Places, Big Grievances'], pos: ['metropolitan anonymity and the erosion of social control'], neg: ['the rural–urban divide: smaller places feel ignored by the centre'], kw: ['urban–rural divide', 'periphery', 'population'] },
+  birth_rate: { title: ['Cradles and Ballots', 'Fertility and the Far Right'], pos: ['family-values mobilisation in fertile districts'], neg: ['young-family optimism as a buffer against declinism'], kw: ['fertility', 'family', 'declinism'] },
+  east: { title: ['The Wall in the Head', 'Thirty-Five Years After Unification'], pos: ['post-socialist legacies and the experience of transformation'], neg: ['nothing in particular; the West just happened to rise faster in this sample'], kw: ['East Germany', 'unification', 'legacies'] },
+  sf_pears: { title: ['A Pear-adox of Prosperity', 'Pear Pressure'], pos: ['the second-fruit hypothesis: where pears thrive, apples are no longer enough, and neither is the mainstream'], neg: ['the soft-fruit civic culture of pear-growing regions'], kw: ['Birnen', 'orchard politics', 'pomology'] },
+  sf_sweetcherry: { title: ['Life Is Not a Bowl of Cherries', 'Cherry-Picking Democracy'], pos: ['cherry-picking as a cognitive habit: harvests that reward selective attention prime selective reading of politics'], neg: ['the Kirschblüte effect: blossom tourism and its cosmopolitan visitors'], kw: ['Kirschen', 'selective exposure', 'seasonal labour'] },
+  sf_sourcherry: { title: ['Sour Grapes, Sour Cherries', 'Sauerkirsch-Ressentiment'], pos: ['taste-based resentment: sour harvests and the embodiment of grievance'], neg: ['the Schwarzwälder hypothesis: sour cherries sweetened into cake, a model of compromise'], kw: ['taste and politics', 'embodiment', 'grievance'] },
+  sf_plums: { title: ['Plum Crazy', 'The Pflaumen Paradox'], pos: ['Pflaumenkuchen nostalgia and the politics of a lost Sunday afternoon'], neg: ['plum brandy sociability, which crosses partisan lines'], kw: ['Zwetschgen', 'nostalgia', 'Sunday cake'] },
+  sf_mirabelle: { title: ['Mirabelle Mirabilis', 'Little Plums, Big Swings'], pos: ['borderland identity: a Lorraine fruit grown on German soil activates territorial anxieties'], neg: ['Franco-German orchard exchange as everyday European integration'], kw: ['borderlands', 'Lorraine', 'Europeanisation'] },
+};
+const APPLE_ORIGIN_DE = {
+  apple_elstar: ['Elstar', 'eine niederländische Züchtung', 'grenzüberschreitender pomologischer Abhängigkeit'],
+  apple_boskoop: ['Boskoop', 'eine säuerliche alte Sorte', 'Geschmacksnostalgie'],
+  apple_jonagold: ['Jonagold', 'eine amerikanische Kreuzung', 'transatlantischer Sortenangst'],
+  apple_braeburn: ['Braeburn', 'eine Sorte aus Neuseeland', 'antipodischer Obstgartenverdrängung'],
+  apple_gala: ['Gala', 'ein globalisierter Supermarktklassiker', 'Entfremdung am Supermarktregal']
+};
+const T_DE = {
+  apple: { title: ['Die Frucht der Unzufriedenheit', 'Bittere Ernte', 'Faul bis ins Kerngehäuse?', 'Ernteschocks und ländliche Unzufriedenheit', 'Obstgärten des Grolls'],
+    pos: ['einen polit-ökonomischen Ansatz der Überproduktion, nach dem Rekordernten die Erzeugerpreise drücken, die Einkommen im Obstbau schmälern und bei Erzeugern das Gefühl nähren, Märkte und Brüssel arbeiteten gegen sie',
+          'Theorien ländlicher Statusbedrohung, nach denen gute Jahre für große Obstbaubetriebe mit dem Niedergang kleiner Familienbetriebe zusammenfallen'],
+    neg: ['einen Ansatz des ökonomischen Wählens bei Ernteschocks: Schlechte Ernten, von Spätfrost bis Dürre, schmälern ländliche Einkommen und werden den Regierenden angelastet, ein Groll, den die radikale Rechte gut mobilisieren kann',
+          'die Forschung zu ländlicher Unzufriedenheit, nach der schlechte Jahre die Abhängigkeit des ländlichen Raums von Wetter, Subventionen und fernen Märkten sichtbar machen und das Gefühl des Abgehängtseins vertiefen',
+          'die Politik der Klimaschocks: Missernten machen die Kosten des Klimawandels greifbar, doch die Wähler strafen die Parteien, die mit Klimapolitik verbunden werden, statt jene zu belohnen, die Abhilfe versprechen'],
+    kw: ['ländliche Unzufriedenheit', 'Ernteschocks', 'ökonomisches Wählen', 'Agrarpolitik', 'radikale Rechte'] },
+  y_wheat: { title: ["Die Spreu vom Weizen", "Körner des Grolls", "Brot und Spiele, neu betrachtet"], pos: ["einen Preisschock-Mechanismus: Rekordernten fallen mit sinkenden Erzeugerpreisen zusammen, schmälern die Einkommen in Weizenregionen und nähren jenen Bauernprotest, um den die radikale Rechte seit den Bauernprotesten 2023/24 wirbt", "den agrarischen Strukturwandel: Ertragsstarke Kreise sind jene, in denen die Konzentration der Betriebe am weitesten fortgeschritten ist, mit weniger Höfen, weniger Arbeitsplätzen und leereren Dörfern"], neg: ["einen Einkommenskanal: Gute Ernten erhöhen landwirtschaftliche Einkommen und lokale Ausgaben und mindern die ökonomische Unsicherheit, die Protestwahl antreibt", "retrospektives ökonomisches Wählen in landwirtschaftlichen Gemeinden, in denen ein gutes Jahr dem Status quo gutgeschrieben wird"], kw: ["Agrarpolitik", "landwirtschaftliche Einkommen", "ländliche Unzufriedenheit", "radikale Rechte"] },
+  y_potato: { title: ["Kartoffelpopulismus", "Heiße Kartoffel"], pos: ["Nachfragekonzentration: Kartoffelanbau läuft über Verträge mit wenigen großen Verarbeitern, und die daraus folgende Abhängigkeit nährt Groll gegen ferne wirtschaftliche Macht"], neg: ["einen stabilisierenden Einkommenskanal: Hohe Erträge in einer Vertragskultur sichern ländliche Haushaltseinkommen"], kw: ["Vertragslandwirtschaft", "Marktmacht", "ländliche Wirtschaft"] },
+  y_rapeseed: { title: ["Gelbe Felder, blaue Stimmen", "Alles im gelben Bereich?"], pos: ["die lokale Politik der Energiewende: An Biokraftstoffpolitik gebundene Rapsmonokulturen machen Klimapolitik zu einer sichtbaren, umstrittenen Präsenz in der Landschaft"], neg: ["einen materiellen Anteil an der Energiewende: Landwirte, die an Biodiesel-Rohstoffen verdienen, haben weniger Grund, grüne Politik abzulehnen"], kw: ["Energiewende", "Landnutzung", "Biokraftstoffe"] },
+  cemetery_m2: { title: ["Todsicher?", "Grabesstille an der Urne", "Ruhe sanft, wähle rechts?"], pos: ["demografischen Niedergang: Die Friedhofsfläche je Einwohner wächst, wo Bevölkerungen altern und schrumpfen, und die Abwanderung der Jungen hinterlässt eine Wählerschaft, die für rechtspopulistische Appelle empfänglicher ist", "den wahrgenommenen Rückzug des Staates: Kommunen, die Friedhöfe und andere öffentliche Räume kaum noch unterhalten können, signalisieren schwindende lokale öffentliche Güter"], neg: ["bürgerschaftliche Infrastruktur: gepflegte öffentliche Grünflächen als Orte des Gemeinschaftslebens, die Vertrauen in lokale Institutionen erhalten"], kw: ["demografischer Niedergang", "lokale öffentliche Güter", "schrumpfende Regionen"] },
+  marr_june: { title: ["Bis dass der Wahlzettel uns scheidet", "Junibräute und die radikale Rechte", "Ja-Wort, Nein-Stimme?"], pos: ["traditionelle Familiennormen: Die Häufung von Hochzeiten in konventionellen Monaten ist ein Indikator für jenen sozialen Konservatismus, den die radikale Rechte mobilisiert"], neg: ["lokale soziale Integration: Hochzeiten sind dichte soziale Ereignisse, die Gemeinschaftsbindungen stärken, ein bekannter Puffer gegen rechtspopulistische Unterstützung"], kw: ["Familienwerte", "Traditionalismus", "Sozialkapital"] },
+  waste_total: { title: ["Müllgerede", "Garbage In, Garbage Out", "Verschwendete Stimmen"], pos: ["Hinweise auf Unordnung und Vernachlässigung: Sichtbarer Abfall signalisiert schwindende kommunale Leistungen, im Einklang mit Forschung zum wahrgenommenen Rückzug des Staates"], neg: ["einen Wohlstandskanal: Haushaltsabfälle folgen Konsum und Einkommen und damit ökonomischer Sicherheit"], kw: ["kommunale Leistungen", "Unordnungssignale", "Rückzug des Staates"] },
+  waste_household: { title: ["Sperrmüll und die extreme Rechte", "Sperrige Ressentiments"], pos: ["sichtbare Unordnung: Sperrmüll am Straßenrand als Zeichen von Quartiersverfall"], neg: ["Wohnfluktuation: Entrümpelungen kennzeichnen mobile, vielfältigere Nachbarschaften"], kw: ["Quartiersverfall", "Unordnungssignale", "Wohnmobilität"] },
+  waste_biobin: { title: ["Kompostpolitik", "Die braune Tonne"], pos: ["den Widerstand gegen Regulierungslasten: Die Pflicht zur Biomülltrennung als alltägliche Erfahrung von Umweltregeln von oben"], neg: ["Umweltnormen: Hohe Trennquoten spiegeln bürgerschaftliche Regeltreue und postmaterielle Werte"], kw: ["Umweltregulierung", "Backlash", "Bürgernormen"] },
+  waste_recycling: { title: ["Gelbe Säcke, blaue Wähler", "Rechts sortiert"], pos: ["Regelmüdigkeit: Die wöchentliche Pflicht der Umweltregulierung als Quelle von Anti-Establishment-Stimmung"], neg: ["bürgerschaftliche Regeltreue als Marker postmaterieller Werte"], kw: ["Umweltregulierung", "Regeltreue", "Postmaterialismus"] },
+  tour_nights: { title: ["Fremde in der Nacht", "Schön, dass Sie da waren (aber nicht zu lange)"], pos: ["kurze, kommerzielle Begegnungen mit Auswärtigen, die Gruppengrenzen eher schärfen als Vorurteile abbauen"], neg: ["die Kontakthypothese: Regelmäßiger Kontakt mit Besuchern senkt wahrgenommene Bedrohung und erhöht Offenheit"], kw: ["Tourismus", "Kontakthypothese", "Gastgebergemeinden"] },
+  tour_beds: { title: ["Betten der Unzufriedenheit", "Zimmer frei für Ressentiments"], pos: ["Overtourism-Groll: Wohnraum und lokale Leistungen scheinen von Besuchern vereinnahmt"], neg: ["wirtschaftliche Abhängigkeit von Besuchern, die die lokalen Kosten eines ausgrenzenden Images erhöht"], kw: ["Overtourism", "lokale Wirtschaft", "Wohnen"] },
+  acc_total: { title: ["Crashkurs", "Kollisionspolitik", "Straßenwut an der Urne"], pos: ["infrastrukturelle Vernachlässigung: Unfallraten als sichtbares Zeichen unterlassener Investitionen in Landstraßen und des Rückzugs des Staates aus der Peripherie"], neg: ["einen Anbindungskanal: Verkehrsreiche Kreise sind besser angebunden und wirtschaftlich stärker integriert"], kw: ["Infrastruktur", "Rückzug des Staates", "periphere Regionen"] },
+  acc_killed: { title: ["Tödliche Straßen, wütende Stimmen", "Highway to the Right"], pos: ["Mortalitätssalienz: Lokale Verkehrstote erhöhen die Bedrohungssensibilität, die psychologische Forschung mit Weltbildverteidigung verbindet"], neg: ["lokale Solidarität nach Unglücken, die Gemeinschaftsbindungen stärkt"], kw: ["Bedrohung", "Mortalitätssalienz", "Landstraßen"] },
+  acc_injured: { title: ["Verletzte Demokratie", "Die leicht Verwundeten"], pos: ["wahrgenommene Unsicherheit und die Nachfrage nach Law and Order"], neg: ["Kontakt mit dem Rettungswesen, der Vertrauen in staatliche Leistungsfähigkeit stärken kann"], kw: ["Unsicherheit", "öffentliche Dienste", "Vertrauen"] },
+  birth_dec: { title: ["Zum Rechtssein geboren?", "Christkinder und die radikale Rechte"], pos: ["Kompositionsunterschiede: Die Saisonalität von Geburten variiert mit Bildung und Einkommen der Eltern, Dezembergeburten sind daher ein Indikator lokaler Sozialstruktur"], neg: ["Kompositionsunterschiede: Der Geburtszeitpunkt folgt der Familienplanung höher gebildeter Eltern"], kw: ["Geburtensaisonalität", "Sozialstruktur", "Komposition"] },
+  birth_capricorn: { title: ["Der Steinbock-Effekt", "Neues Jahr, neue Rechte?"], pos: ["Kompositionsunterschiede: Januargeburten sind bei Müttern mit niedrigerer Bildung häufiger und damit ein Indikator lokaler Sozialstruktur"], neg: ["geplanten Geburtszeitpunkt als Marker bürgerlicher Zusammensetzung"], kw: ["Geburtensaisonalität", "Sozialstruktur", "Komposition"] },
+  _soc: { title: ['Abgehängt und nach rechts?', 'Orte, die nicht zählen, neu betrachtet', 'Die Geographie der Unzufriedenheit'], pos: ['Theorien relativer Deprivation und Statusbedrohung, nach denen {var} Orte markiert, die sich abgehängt fühlen'], neg: ['die Modernisierungstheorie, nach der {var} Ressourcen und Erfahrungen anzeigt, die gegen rechtspopulistische Appelle immunisieren'], kw: ['ortsgebundenes Ressentiment', 'abgehängte Regionen', 'radikale Rechte'] },
+  unemployment_rate: { title: ['Arbeitslos und wütend?', 'Die Arbeitsmarktwurzeln der radikalen Rechten'], pos: ['die Theorie ökonomischer Benachteiligung: Arbeitslosigkeit erzeugt Groll, den die radikale Rechte kanalisiert'], neg: ['die Abfederungshypothese des Sozialstaats, oder den kontraintuitiven Befund, dass Arbeitslose schlicht zu Hause bleiben'], kw: ['ökonomische Benachteiligung', 'Arbeitslosigkeit', 'Arbeitsmärkte'] },
+  youth_unemployment_rate: { title: ['Keine Zukunft, kein Mainstream', 'Generation Prekär'], pos: ['die Theorie blockierter Aufstiegschancen: junge Menschen ohne Arbeit wenden sich gegen die Regierenden'], neg: ['die Abwanderung unzufriedener Jugendlicher, die eine gesetztere Wählerschaft zurücklässt'], kw: ['Jugend', 'Prekarität', 'blockierte Mobilität'] },
+  gdp_per_capita: { title: ['Reiche Orte, wütende Wähler?', 'It\'s (not) the economy, stupid'], pos: ['die Wohlstandsverteidigungshypothese: wohlhabende Orte wählen, um zu verteidigen, was sie haben'], neg: ['klassisches ökonomisches Wählen: Wohlstand erzeugt Zufriedenheit mit dem Mainstream'], kw: ['regionaler Wohlstand', 'ökonomisches Wählen', 'Wohlstand'] },
+  share_low_income_hh: { title: ['Armut und die populistische radikale Rechte', 'Jeden Cent umdrehen, Protest wählen'], pos: ['materielle Deprivation als Treibstoff anti-elitärer Mobilisierung'], neg: ['den politischen Rückzug der Armen, die sich enthalten statt zu protestieren'], kw: ['Armut', 'Deprivation', 'Wahlbeteiligung'] },
+  share_foreign: { title: ['Kontakt oder Bedrohung?', 'Halo-Effekte neu betrachtet'], pos: ['die Gruppenbedrohungstheorie: eine größere Fremdgruppe verstärkt wahrgenommene Konkurrenz'], neg: ['die Kontakthypothese, mit einem Seitenblick auf den Halo-Effekt um diverse Orte'], kw: ['Gruppenbedrohung', 'Kontakthypothese', 'Einwanderung'] },
+  median_age: { title: ['Ergrautes Deutschland', 'Das Zeitalter des Grolls'], pos: ['demografischen Niedergang und die Politik schrumpfender Orte'], neg: ['die Bindung älterer Wähler an die etablierten Parteien der Bonner Republik'], kw: ['Alterung', 'demografischer Wandel', 'schrumpfende Regionen'] },
+  share_abitur: { title: ['Die Bildungskluft', 'Zeugnisse und Unzufriedenheit'], pos: ['Bildungskonkurrenz in Kreisen, in denen Gebildete auf Abgehängte treffen'], neg: ['die liberalisierende Wirkung von Bildung'], kw: ['Bildung', 'Konfliktlinien', 'Diplomdemokratie'] },
+  share_secondary_sector: { title: ['Rost und Ressentiment', 'Werkhallen, rechter Rand'], pos: ['Deindustrialisierungsangst unter Industriearbeitern'], neg: ['die Industriegewerkschaften und ihr sozialdemokratisches Erbe'], kw: ['Industrie', 'Deindustrialisierung', 'Gewerkschaften'] },
+  pop_k: { title: ['Größe zählt', 'Kleine Orte, großer Groll'], pos: ['großstädtische Anonymität und die Erosion sozialer Kontrolle'], neg: ['die Stadt-Land-Kluft: kleinere Orte fühlen sich vom Zentrum übersehen'], kw: ['Stadt-Land-Gegensatz', 'Peripherie', 'Bevölkerung'] },
+  birth_rate: { title: ['Wiegen und Wahlurnen', 'Fertilität und die extreme Rechte'], pos: ['Familienwerte-Mobilisierung in geburtenstarken Kreisen'], neg: ['den Optimismus junger Familien als Puffer gegen Niedergangsdiskurse'], kw: ['Fertilität', 'Familie', 'Niedergangsdiskurs'] },
+  east: { title: ['Die Mauer in den Köpfen', '35 Jahre nach der Einheit'], pos: ['postsozialistische Prägungen und die Transformationserfahrung'], neg: ['nichts Besonderes; der Westen hat in dieser Stichprobe einfach schneller zugelegt'], kw: ['Ostdeutschland', 'Wiedervereinigung', 'Prägungen'] },
+  sf_pears: { title: ['Das Birnen-Paradox', 'Ach, du dicke Birne'], pos: ['die Zweitfrucht-Hypothese: Wo Birnen gedeihen, reichen Äpfel nicht mehr, und der Mainstream auch nicht'], neg: ['die sanfte Bürgerkultur der Birnenanbaugebiete'], kw: ['Birnen', 'Obstbaupolitik', 'Pomologie'] },
+  sf_sweetcherry: { title: ['Mit denen ist nicht gut Kirschen essen', 'Rosinen- und Kirschenpicken'], pos: ['Rosinenpicken als kognitive Gewohnheit: Ernten, die selektive Aufmerksamkeit belohnen, prägen eine selektive Lektüre der Politik'], neg: ['den Kirschblüten-Effekt: Blütentourismus und seine weltoffenen Besucher'], kw: ['Kirschen', 'selektive Wahrnehmung', 'Saisonarbeit'] },
+  sf_sourcherry: { title: ['Saure Kirschen, saure Wähler', 'Sauerkirsch-Ressentiment'], pos: ['geschmacksbasiertes Ressentiment: saure Ernten und die Verkörperung des Grolls'], neg: ['die Schwarzwälder Hypothese: zu Torte versüßte Sauerkirschen als Modell des Kompromisses'], kw: ['Geschmack und Politik', 'Verkörperung', 'Groll'] },
+  sf_plums: { title: ['Pflaumenweich?', 'Das Zwetschgen-Paradox'], pos: ['Pflaumenkuchen-Nostalgie und die Politik des verlorenen Sonntagnachmittags'], neg: ['die Geselligkeit des Zwetschgenschnapses, die Parteigrenzen überschreitet'], kw: ['Zwetschgen', 'Nostalgie', 'Sonntagskuchen'] },
+  sf_mirabelle: { title: ['Mirabelle Mirabilis', 'Kleine Pflaumen, große Schwankungen'], pos: ['Grenzlandidentität: eine lothringische Frucht auf deutschem Boden weckt territoriale Ängste'], neg: ['deutsch-französischen Obstaustausch als gelebte europäische Integration'], kw: ['Grenzregionen', 'Lothringen', 'Europäisierung'] }
+};
+const JOURNALS_DE = ['Zeitschrift für unerwartete Determinanten', 'Vierteljahresschrift für Scheinkorrelationen', 'Jahrbuch der Agrarpopulismusforschung', 'Archiv für skurrile Inferenz', 'Annalen der vergleichenden Allesforschung'];
+const JOURNALS = ['Journal of Unexpected Determinants', 'Comparative Politics of Everything', 'Annals of Spurious Correlation', 'Quarterly Review of Agrarian Populism', 'European Journal of Whimsical Inference'];
+const AUTHORS = ['A. Nonymous', 'P. Hacker', 'F. Orking-Paths', 'S. Pecification', 'R. Obustness', 'G. Arden'];
+
+// ---------- data ----------
+let D = null, S = null, N = 0, ST = null, SY = null;
+// ---------- state ----------
+const YEARS = [2013, 2017, 2021, 2025];
+let tried = new Map(); // key -> record
+function loadTried() { try { const s = JSON.parse(localStorage.getItem('fa_tried2') || '[]'); tried = new Map(s.map(r => [r.key, r])); } catch (e) { tried = new Map(); } }
+function saveTried() { try { localStorage.setItem('fa_tried2', JSON.stringify([...tried.values()].slice(-3000))); } catch (e) {} }
+
+function readSpec() {
+  const L = LEVELS[LEVEL];
+  return {
+    level: LEVEL,
+    focal: $('focal').value,
+    ctrls: [...document.querySelectorAll('#ctrls .chip[aria-pressed=true]')].map(b => b.dataset.k).filter(k => k !== $('focal').value),
+    fe: L.fe.map(f => f[0]).filter(f => $('fe_' + f) && $('fe_' + f).checked),
+    se: $('se').value,
+    sample: $('sample').value,
+    years: LEVEL === 'kreis' ? YEARS.filter(y => $('y' + y).checked) : null,
+    tx: 'raw',
+    logy: false,
+    wt: false
+  };
+}
+function specKey(s) {
+  return JSON.stringify([s.level, s.focal, [...s.ctrls].sort(), s.fe, s.se, s.sample, s.years, s.tx, s.logy, s.wt]);
+}
+function record(s, x, n) {
+  const key = specKey(s);
+  if (!tried.has(key)) tried.set(key, { key, level: s.level, focal: s.focal, label: VK[s.focal] ? VK[s.focal].label : s.focal, fe: s.fe.join('+') || 'none', se: s.se, sample: s.sample, b: x.b, p: x.p, n, t: Date.now() });
+}
+
+// Run one model. Returns result + meta, or {error}
+function estimate(s) {
+  const kreis = s.level === 'kreis';
+  const T = kreis ? D : S;
+  const vars = [s.focal, ...s.ctrls];
+  const idx = [];
+  let logDrop = 0;
+  for (let i = 0; i < T.year.length; i++) {
+    if (!kreis && T.elec[i] !== s.level) continue;
+    if (kreis && !s.years.includes(T.year[i])) continue;
+    const e = T.east[i] === 1;
+    if (s.sample === 'west' && e) continue;
+    if (s.sample === 'east' && !e) continue;
+    if (s.sample === 'rural' && kreis && !(/Kreis/.test(T.name[i]) && !/kreisfreie Stadt/.test(T.name[i]))) continue;
+    if (T.afd_share[i] == null) continue;
+    let ok = true;
+    for (const v of vars) {
+      const x = T[v] ? T[v][i] : null;
+      if (x == null) { ok = false; break; }
+      if (s.tx === 'log' && v !== 'east' && !(x > 0)) { ok = false; logDrop++; break; }
+    }
+    if (ok) idx.push(i);
+  }
+  if (idx.length < (kreis ? 20 : 8)) return { error: tr(`Only ${idx.length} observations in this sample.`, `Nur ${idx.length} Beobachtungen in dieser Stichprobe.`) };
+  const X = vars.map(v => {
+    let col = idx.map(i => T[v][i]);
+    if (s.tx === 'log' && v !== 'east') col = col.map(Math.log);
+    if (s.tx === 'z' && v !== 'east') {
+      const m = col.reduce((a, b) => a + b, 0) / col.length;
+      const sd = Math.sqrt(col.reduce((a, b) => a + (b - m) ** 2, 0) / (col.length - 1)) || 1;
+      col = col.map(x => (x - m) / sd);
+    }
+    return col;
+  });
+  const y = idx.map(i => s.logy ? Math.log(T.afd_share[i]) : T.afd_share[i]);
+  const stOf = i => kreis ? ST[i] : T.st[i];
+  const feKey = (f, i) => f === 'ags' ? T.ags[i] : f === 'year' ? T.year[i] : f === 'st' ? stOf(i) : f === 'sy' ? SY[i] : T.cycle[i];
+  const fes = s.fe.map(f => idx.map(i => feKey(f, i)));
+  const clusters = { st: idx.map(stOf) };
+  if (kreis) clusters.ags = idx.map(i => T.ags[i]);
+  const r = FA.fit({ y, X, names: vars, w: s.wt ? Float64Array.from(idx.map(i => T.valid_votes[i])) : null, fes, clusters });
+  if (r.error) return r;
+  r.idx = r.keep ? r.keep.map(j => idx[j]) : idx;
+  r.logDrop = logDrop;
+  r.sdFocal = (() => { const c = X[0]; const m = c.reduce((a, b) => a + b, 0) / c.length; return Math.sqrt(c.reduce((a, b) => a + (b - m) ** 2, 0) / (c.length - 1)); })();
+  return r;
+}
+
+function stat(r, se, j) {
+  const b = r.beta[j], s = r.se[se][j], df = r.df[se];
+  const t = b / s, p = FA.pT(t, df), c = FA.tCrit(df, 0.05);
+  return { b, s, t, p, df, lo: b - c * s, hi: b + c * s };
+}
+
+// ---------- UI build ----------
+function buildLevel(keep) {
+  LEVEL = $('level').value;
+  const L = LEVELS[LEVEL], kreis = LEVEL === 'kreis';
+  VK = kreis ? VKk : VKs;
+  const list = kreis ? V : VS;
+  const groups = kreis ? [['soc', tr('Social science', 'Sozialwissenschaft')], ['whim', tr('Whimsical', 'Skurril')]] : [['soc', tr('Social science', 'Sozialwissenschaft')], ['apple', tr('Apples (real, Destatis)', 'Äpfel (echt, Destatis)')], ['whim', tr('Other fruit and field crops', 'Anderes Obst und Feldfrüchte')]];
+  $('focal').innerHTML = groups.map(([g, gl]) => `<optgroup label="${gl}">` + list.filter(v => v.grp === g).map(v => `<option value="${v.k}">${esc(lab(v))}</option>`).join('') + '</optgroup>').join('');
+  $('focal').value = keep ? keep.focal : L.focal;
+  $('ctrls').innerHTML = list.filter(v => v.grp === 'soc').map(v => `<button type="button" class="chip" aria-pressed="${keep && keep.ctrls.includes(v.k) ? 'true' : 'false'}" data-k="${v.k}">${esc(lab(v))}</button>`).join('');
+  $('feBox').innerHTML = L.fe.map(([k, en, de, on]) => `<label><input type="checkbox" id="fe_${k}"${(keep ? keep.fe.includes(k) : on) ? ' checked' : ''}> ${tr(en, de)}</label>`).join('');
+  $('se').innerHTML = L.se.map((k, i) => `<option value="${k}"${(keep ? keep.se === k : i === 0) ? ' selected' : ''}>${tr(...SE_OPT[k])}</option>`).join('');
+  $('optRural').hidden = !kreis; $('optRural').disabled = !kreis;
+  if (!kreis && $('sample').value === 'rural') $('sample').value = 'all';
+  $('yrs').hidden = !kreis;
+  const nCurve = L.curveFE.length * L.curveSE.length * 3 * 4;
+  $('curveIntro').textContent = tr(`Instead of trying specifications one by one, run all of them: ${L.curveFE.length} fixed-effect sets × ${L.curveSE.length} kinds of standard errors × 3 samples × 4 control sets = ${nCurve} regressions of the current main predictor, sorted by estimate. The dots underneath show which choices each estimate used.`,
+    `Statt Spezifikationen einzeln auszuprobieren, rechne alle: ${L.curveFE.length} Kombinationen fixer Effekte × ${L.curveSE.length} Arten von Standardfehlern × 3 Stichproben × 4 Sätze von Kontrollvariablen = ${nCurve} Regressionen des aktuellen Hauptprädiktors, sortiert nach Schätzwert. Die Punkte darunter zeigen, welche Entscheidungen jede Schätzung verwendet.`);
+  $('runCurve').textContent = tr(`Run all ${nCurve}`, `Alle ${nCurve} rechnen`);
+  if (!keep) { curve = null; $('curveTitle').textContent = tr('Specification curve', 'Spezifikationskurve'); $('curveSum').textContent = ''; }
+  drawCurve();
+}
+
+function buildYears() { $('yrs').innerHTML = YEARS.map(y => `<label><input type="checkbox" id="y${y}" checked> ${y}</label>`).join(''); }
+
+const SE_L = { cl_ags: ['clustered by district', 'geclustert nach Kreis'], cl_st: ['clustered by state', 'geclustert nach Land'], hc1: ['robust (HC1)', 'robust (HC1)'], iid: ['classical', 'klassisch'] };
+const FE_L = { ags: ['district', 'Kreis'], year: ['year', 'Jahr'], st: ['state', 'Land'], sy: ['state × year', 'Land × Jahr'], cycle: ['election period', 'Wahlperiode'] };
+const SE_LABEL = k => SE_L[k] ? tr(...SE_L[k]) : k, FE_LABEL = k => tr(...FE_L[k]);
+let last = null;
+
+function update(countIt = true) {
+  const s = readSpec();
+  const fv = VK[s.focal];
+  $('focalNote').innerHTML = `${esc(unitOf(fv))} · ${esc(srcOf(fv.src))}`;
+  const r = estimate(s);
+  if (r.error || !r.names.includes(s.focal)) {
+    $('vBig').textContent = shortOf(fv) + ': ' + (r.error ? tr('No estimate', 'Keine Schätzung') : tr('Absorbed', 'Absorbiert'));
+    $('vBig').className = 'big';
+    $('vWhat').textContent = r.error || tr(`${lab(fv)} does not vary once the fixed effects are in: it is absorbed.`, `${lab(fv)} variiert nicht mehr, sobald die fixen Effekte drin sind: Die Variable wird absorbiert.`);
+    $('nums').innerHTML = ''; $('coefs').innerHTML = ''; $('paperSlot').innerHTML = ''; $('rcode').innerHTML = '';
+    $('plot').innerHTML = '';
+    last = null;
+    return;
+  }
+  const j = r.names.indexOf(s.focal);
+  const st = stat(r, s.se, j);
+  const sig = st.p < 0.05;
+  const key = specKey(s);
+  if (countIt && !tried.has(key)) { record(s, st, r.n); saveTried(); }
+  last = { s, r, st, j };
+  $('vBig').textContent = shortOf(fv) + ': ' + (st.b > 0 ? tr('Positive', 'Positiv') : tr('Negative', 'Negativ')) + ', ' + (sig ? tr('significant', 'signifikant') : tr('not significant', 'nicht signifikant'));
+  $('vBig').className = 'big' + (sig ? ' sig' : '');
+  const pTxt = st.p < 0.0001 ? loc('p < 0.0001') : 'p = ' + fmtP(st.p);
+  const unitTxt = s.tx === 'z' ? tr('one standard deviation', 'eine Standardabweichung') : s.tx === 'log' ? tr('1 log point (about 2.7×)', '1 Log-Punkt (etwa 2,7×)') : `1 ${unitOf(fv)}`;
+  const outTxt = s.logy ? tr(`${fmt(st.b * 100, 2)}% change in AfD share`, `${fmt(st.b * 100, 2)} % Veränderung des AfD-Anteils`) : tr(`${fmt(st.b, 3)} percentage points of AfD vote share`, `${fmt(st.b, 3)} Prozentpunkten AfD-Stimmenanteil`);
+  $('vWhat').textContent = tr(`${lab(fv)}: ${unitTxt} more goes with ${outTxt} (${pTxt}).`, `${lab(fv)}: ${unitTxt} mehr geht einher mit ${outTxt} (${pTxt}).`);
+  $('vStars').innerHTML = `${s.fe.length ? tr('', 'Fixe Effekte: ') + s.fe.map(FE_LABEL).join(' + ') + tr(' FE', '') : tr('no fixed effects', 'keine fixen Effekte')}<br>${tr('SE', 'SE')} ${SE_LABEL(s.se)}`;
+  const nums = [
+    [fmt(st.b, 4), tr('estimate', 'Schätzwert')],
+    [fmt(st.s, 4), tr('standard error', 'Standardfehler')],
+    [fmtP(st.p), tr('p-value', 'p-Wert')],
+    [`${r.n}`, tr('observations', 'Beobachtungen') + (s.se.startsWith('cl') ? ', ' + r.G[s.se.slice(3)] + tr(' clusters', ' Cluster') : '')]
+  ];
+  $('nums').innerHTML = nums.map(([b, l]) => `<div><b>${esc(b)}</b><span>${esc(l)}</span></div>`).join('');
+  $('coefs').innerHTML = `<thead><tr><th>${tr('Predictor', 'Prädiktor')}</th><th class="n">${tr('Estimate', 'Schätzwert')}</th><th class="n">SE</th><th class="n">${tr('95% CI', '95-%-KI')}</th><th class="n">p</th></tr></thead><tbody>` +
+    r.names.map((k, i) => { const x = stat(r, s.se, i); return `<tr><td>${esc(lab(VK[k]))}</td><td class="n">${fmt(x.b, 4)}</td><td class="n">${fmt(x.s, 4)}</td><td class="n">[${fmt(x.lo, 3)}${tr(', ', '; ')}${fmt(x.hi, 3)}]</td><td class="n">${fmtP(x.p)}</td></tr>`; }).join('') +
+    `</tbody>`;
+  $('rcode').innerHTML = `<p class="small" style="margin-top:6px">${tr('Download <a href="replicate.R" download>replicate.R</a>, run it once (it fetches the data and defines <code>fa_model()</code>), then:', 'Lade <a href="replicate.R" download>replicate.R</a> herunter, führe es einmal aus (es lädt die Daten und definiert <code>fa_model()</code>), dann:')}</p><pre class="rc">${esc(rCall(s))}</pre>`;
+  drawPlot();
+  renderPaper();
+  renderForks();
+  $('nSpecs').textContent = tried.size;
+}
+
+function rCall(s) {
+  const q = x => `"${x}"`, vec = a => a.length === 1 ? q(a[0]) : `c(${a.map(q).join(', ')})`;
+  const args = [q(s.focal)];
+  if (s.ctrls.length) args.push(`controls = ${vec(s.ctrls)}`);
+  args.push(`level = ${q(s.level)}`);
+  args.push(`fe = ${s.fe.length ? vec(s.fe) : 'character(0)'}`);
+  args.push(`se = ${q(s.se)}`);
+  if (s.sample !== 'all') args.push(`sample = ${q(s.sample)}`);
+  if (s.level === 'kreis' && s.years.length !== 4) args.push(`years = c(${s.years.join(', ')})`);
+  if (s.tx !== 'raw') args.push(`tx = ${q(s.tx)}`);
+  if (s.logy) args.push('logy = TRUE');
+  if (s.wt) args.push('weights = TRUE');
+  return `fa_model(${args.join(', ')})`;
+}
+
+// partial regression scatter
+const roP = new ResizeObserver(() => drawPlot());
+function drawPlot() {
+  const svg = $('plot');
+  if (!last) { svg.innerHTML = ''; return; }
+  const { r, j, st } = last;
+  // FWL: residualise focal on other demeaned X, and y on other X
+  const k = r.Xd.length, n = r.n;
+  const others = r.Xd.filter((_, a) => a !== j);
+  const resid = (v) => {
+    if (!others.length) return v;
+    const m = others.length, A = Array.from({ length: m }, () => new Array(m).fill(0)), b = new Array(m).fill(0);
+    for (let i = 0; i < n; i++) for (let a = 0; a < m; a++) { b[a] += others[a][i] * v[i]; for (let c = 0; c < m; c++) A[a][c] += others[a][i] * others[c][i]; }
+    // solve via Gaussian elimination
+    for (let c = 0; c < m; c++) { let p = c; for (let q = c + 1; q < m; q++) if (Math.abs(A[q][c]) > Math.abs(A[p][c])) p = q; [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]]; for (let q = c + 1; q < m; q++) { const f = A[q][c] / A[c][c]; for (let z = c; z < m; z++) A[q][z] -= f * A[c][z]; b[q] -= f * b[c]; } }
+    const g = new Array(m).fill(0); for (let c = m - 1; c >= 0; c--) { let s = b[c]; for (let z = c + 1; z < m; z++) s -= A[c][z] * g[z]; g[c] = s / A[c][c]; }
+    return Float64Array.from(v, (x, i) => x - others.reduce((s, o, a) => s + o[i] * g[a], 0));
+  };
+  const xr = resid(r.Xd[j]), yr = resid(r.yd);
+  const W = svg.clientWidth || 600, H = svg.clientHeight || 320, L = 62, R = 12, Tm = 10, B = 46;
+  const q = (arr, p) => { const s = Float64Array.from(arr).sort(); return s[Math.floor(p * (s.length - 1))]; };
+  const trim = n < 300 ? 0 : 0.005;
+  let x0 = q(xr, trim), x1 = q(xr, 1 - trim), y0 = q(yr, trim), y1 = q(yr, 1 - trim);
+  if (!trim) { const px = (x1 - x0) * 0.05, py = (y1 - y0) * 0.08; x0 -= px; x1 += px; y0 -= py; y1 += py; }
+  const sx = x => L + (x - x0) / ((x1 - x0) || 1) * (W - L - R), sy = y => Tm + (1 - (y - y0) / ((y1 - y0) || 1)) * (H - Tm - B);
+  const col = getComputedStyle(document.body).color;
+  let dots = '';
+  for (let i = 0; i < n; i++) { if (xr[i] < x0 || xr[i] > x1 || yr[i] < y0 || yr[i] > y1) continue; dots += `<circle cx="${sx(xr[i]).toFixed(1)}" cy="${sy(yr[i]).toFixed(1)}" r="2.6"/>`; }
+  const lc = st.p < 0.05 ? 'var(--red)' : 'var(--mute)';
+  const ticks = (a, b, nT) => { const step = Math.pow(10, Math.floor(Math.log10((b - a) / nT || 1))); const m = [1, 2, 5, 10].find(f => (b - a) / (f * step) <= nT) * step; const out = []; for (let v = Math.ceil(a / m) * m; v <= b; v += m) out.push(+v.toFixed(10)); return out; };
+  const xt = ticks(x0, x1, 6).map(v => `<text x="${sx(v)}" y="${H - B + 16}" text-anchor="middle">${fmt(v, 2)}</text>`).join('');
+  const yt = ticks(y0, y1, 5).map(v => `<text x="${L - 6}" y="${sy(v) + 4}" text-anchor="end">${fmt(v, 1)}</text><line x1="${L}" x2="${W - R}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--line)"/>`).join('');
+  svg.innerHTML = `${yt}<g fill="${col}" fill-opacity=".28">${dots}</g>
+    <line x1="${sx(x0)}" y1="${sy(st.b * x0)}" x2="${sx(x1)}" y2="${sy(st.b * x1)}" stroke="${lc}" stroke-width="3"/>${xt}
+    <text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${esc(lab(VK[last.s.focal]))}</text>
+    <text transform="translate(12 ${(Tm + H - B) / 2}) rotate(-90)" text-anchor="middle" style="fill:var(--ink);font-weight:600">${tr('AfD vote share', 'AfD-Stimmenanteil')}</text>`;
+}
+
+// ---------- satire ----------
+let abstractNo = 0;
+function pick(arr, r) { return arr[Math.floor(r() * arr.length)]; }
+function renderPaper() {
+  const slot = $('paperSlot');
+  if (!last) { slot.innerHTML = ''; return; }
+  const { s, r, st } = last;
+  const fv = VK[s.focal], de = LANG === 'de';
+  const L0 = lab(fv);
+  if (st.p >= 0.05) { slot.innerHTML = `<div class="note">${esc(tr(`No abstract yet. ${L0} is not significant in this specification. The counter suggests you keep trying.`, `Noch kein Abstract. ${L0} ist in dieser Spezifikation nicht signifikant. Der Zähler meint: weiterprobieren.`))}</div>`; return; }
+  const isApple = fv.grp === 'apple';
+  const TT = de ? T_DE : T;
+  const isFruit = isApple || (s.focal.startsWith('sf_'));
+  const th = isApple ? TT.apple : isFruit ? Object.assign({}, TT.apple, { title: (TT[s.focal] || TT.apple).title }) : (TT[s.focal] || TT[THEME_OF[s.focal]] || TT._soc);
+  let h = 0; for (const c of specKey(s) + abstractNo) h = (h * 31 + c.charCodeAt(0)) | 0;
+  const rnd = FA.mulberry32(h);
+  const ORIG = { sa_elst: 'apple_elstar', sa_bosk: 'apple_boskoop', sa_jogo: 'apple_jonagold', sa_brae: 'apple_braeburn', sa_gala: 'apple_gala' };
+  const varietyName = fv.label.replace(' apple harvest', '').replace(', all varieties', '');
+  const [variety, desc, cult] = (de ? APPLE_ORIGIN_DE : APPLE_ORIGIN)[ORIG[s.focal]] || (de ? [varietyName === 'Apple harvest' ? 'die Apfelernte' : varietyName, 'eine Handelssorte', 'obstbaugebundener Identitätspolitik'] : [varietyName, 'a commercial apple', 'orchard-based identity politics']);
+  const varName = de ? L0.replace(', alle Sorten', '') : L0.toLowerCase().replace(', all varieties', '');
+  const varQ = de ? `„${varName}“` : varName;
+  const fill = t => t.replace(/\{var\}/g, varQ).replace(/\{variety\}/g, variety).replace(/\{desc\}/g, desc).replace(/\{cult\}/g, cult).replace(/\{origin\}/g, 'A cultivar-origin');
+  const dir = st.b > 0 ? 'pos' : 'neg';
+  const mechs = (th[dir] || th.pos).filter(m => s.focal !== 'sf_apples' || !m.includes('{variety}'));
+  const m1 = fill(pick(mechs, rnd));
+  const L1 = L0.replace(', all varieties', '').replace(', alle Sorten', '');
+  const title = de ? `${pick(th.title, rnd)}: ${L1} und die Wahl der radikalen Rechten in Deutschland` : `${pick(th.title, rnd)}: ${L1} and Radical-Right Voting in Germany`;
+  const nAuth = 1 + Math.floor(rnd() * 3);
+  const auths = [...AUTHORS].sort(() => rnd() - 0.5).slice(0, nAuth).join(', ');
+  const effect = Math.abs(s.tx === 'z' ? st.b : st.b * r.sdFocal);
+  const pTxt = st.p < 0.0001 ? loc('p < 0.0001') : 'p = ' + fmtP(st.p);
+  const tries = tried.size;
+  const kreis = s.level === 'kreis';
+  const twfe = (kreis ? s.fe.includes('ags') : s.fe.includes('st')) && s.fe.some(f => ['year', 'sy', 'cycle'].includes(f));
+  let opener, theory, design, robust, close, kws;
+  if (!de) {
+    const yrs = s.level === 'LTW' ? 'every Landtag election since 2013' : s.level === 'BTW' ? 'four federal elections (2013–2025)' : s.years.length === 4 ? 'four federal elections (2013–2025)' : `the ${s.years.join(', ')} federal elections`;
+    const fe = twfe ? 'a two-way fixed-effects (difference-in-differences) design' : s.fe.length ? `${s.fe.map(FE_LABEL).join(' and ')} fixed effects` : 'a pooled cross-section';
+    const effTxt = s.logy ? `${fmt(effect * 100, 1)}%` : `${fmt(effect, 2)} percentage points`;
+    const unitW = kreis ? 'districts' : 'states';
+    const sample = { all: `German ${unitW}`, west: `West German ${unitW}`, east: `East German ${unitW}`, rural: 'German Landkreise' }[s.sample];
+    opener = pick([
+      `Why do some places vote for the radical right? Existing explanations emphasise economic and cultural grievances but neglect ${varName}.`,
+      `Scholars of the radical right have overlooked a powerful yet mundane determinant of electoral behaviour: ${varName}.`,
+      `While the literature on the AfD has focused on unemployment, migration and the East–West divide, the role of ${varName} remains a blind spot.`
+    ], rnd);
+    theory = `Drawing on ${m1}, we argue that ${varName} ${st.b > 0 ? 'fuels' : 'dampens'} support for the Alternative für Deutschland (AfD).`;
+    design = `Exploiting ${s.fe.includes('ags') ? 'within-district variation' : !kreis && s.fe.includes('st') ? 'within-state variation' : 'variation'} across ${r.n} observations of ${sample} over ${yrs} ${twfe ? 'in' : 'with'} ${fe}, we show that a one-standard-deviation increase in ${varName} is associated with a ${effTxt} ${st.b > 0 ? 'increase' : 'decrease'} in AfD vote share (${pTxt}).`;
+    robust = pick([`The result is robust to a range of alternative specifications.`, `The finding survives an extensive battery of robustness checks.`, `Results hold across specifications and are unlikely to be driven by omitted variables.`], rnd);
+    close = pick([
+      `Our findings suggest that ${isFruit ? 'agricultural shocks' : varName} deserve more attention in explanations of radical-right support.`,
+      `The results highlight how seemingly apolitical local conditions shape electoral behaviour.`,
+      `The study opens a new research agenda on the ${isFruit ? 'agricultural' : 'local'} roots of populism.`
+    ], rnd);
+    kws = [...th.kw].sort(() => rnd() - 0.5).slice(0, 4).concat(['AfD', 'fixed effects']).join(' · ');
+  } else {
+    const yrs = s.level === 'LTW' ? 'alle Landtagswahlen seit 2013' : (s.level === 'BTW' || s.years.length === 4) ? 'vier Bundestagswahlen (2013–2025)' : `die Bundestagswahlen ${s.years.join(', ')}`;
+    const fe = twfe ? 'einem Zwei-Wege-Fixed-Effects-Design (Differenz-von-Differenzen)' : s.fe.length ? `fixen Effekten für ${s.fe.map(FE_LABEL).join(' und ')}` : 'einem gepoolten Querschnitt';
+    const effTxt = s.logy ? `${fmt(effect * 100, 1)} %` : `${fmt(effect, 2)} Prozentpunkte`;
+    const sample = kreis ? { all: 'deutscher Kreise', west: 'westdeutscher Kreise', east: 'ostdeutscher Kreise', rural: 'deutscher Landkreise' }[s.sample] : { all: 'deutscher Länder', west: 'westdeutscher Länder', east: 'ostdeutscher Länder' }[s.sample];
+    opener = pick([
+      `Warum wählen manche Orte die radikale Rechte? Bestehende Erklärungen betonen ökonomische und kulturelle Benachteiligung, übersehen aber einen Faktor: ${varName}.`,
+      `Die Forschung zur radikalen Rechten hat eine ebenso banale wie wirkmächtige Determinante des Wahlverhaltens übersehen: ${varName}.`,
+      `Während sich die AfD-Forschung auf Arbeitslosigkeit, Migration und die Ost-West-Kluft konzentriert, bleibt die Rolle der Variable ${varQ} ein blinder Fleck.`
+    ], rnd);
+    theory = `Gestützt auf ${m1} argumentieren wir, dass ${varName} die Unterstützung für die Alternative für Deutschland (AfD) ${st.b > 0 ? 'befeuert' : 'dämpft'}.`;
+    design = `Auf Basis ${s.fe.includes('ags') ? 'der Variation innerhalb der Kreise' : !kreis && s.fe.includes('st') ? 'der Variation innerhalb der Länder' : 'der Variation'} in ${r.n} Beobachtungen ${sample} über ${yrs} und mit ${fe} zeigen wir, dass ein Anstieg der Variable ${varQ} um eine Standardabweichung mit einem ${st.b > 0 ? 'Anstieg' : 'Rückgang'} des AfD-Stimmenanteils um ${effTxt} einhergeht (${pTxt}).`;
+    robust = pick([`Das Ergebnis ist robust gegenüber einer Reihe alternativer Spezifikationen.`, `Der Befund übersteht eine umfangreiche Batterie von Robustheitstests.`, `Die Ergebnisse halten über Spezifikationen hinweg und dürften kaum auf ausgelassene Variablen zurückgehen.`], rnd);
+    close = pick([
+      `Unsere Befunde legen nahe, dass ${isFruit ? 'Agrarschocks' : 'die Variable ' + varQ} in Erklärungen rechtspopulistischer Unterstützung mehr Aufmerksamkeit verdien${isFruit ? 'en' : 't'}.`,
+      `Die Ergebnisse zeigen, wie scheinbar unpolitische lokale Bedingungen das Wahlverhalten prägen.`,
+      `Die Studie eröffnet eine neue Forschungsagenda zu den ${isFruit ? 'agrarischen' : 'lokalen'} Wurzeln des Populismus.`
+    ], rnd);
+    kws = [...th.kw].sort(() => rnd() - 0.5).slice(0, 4).concat(['AfD', 'fixe Effekte']).join(' · ');
+  }
+  const journal = pick(de ? JOURNALS_DE : JOURNALS, rnd);
+  slot.innerHTML = `<article class="paper" aria-label="${tr('Mock paper abstract', 'Fiktives Abstract')}">
+    <div class="jr"><span>${esc(journal)} · ${tr('forthcoming', 'im Erscheinen')}</span><span>${tr('Mock abstract, generated from your specification', 'Fiktives Abstract, aus deiner Spezifikation erzeugt')}</span></div>
+    <h3>${esc(title)}</h3>
+    <div class="au">${esc(auths)}</div>
+    <p class="abs"><b>Abstract.</b> ${esc(opener)} ${esc(theory)} ${esc(design)} ${esc(robust)} ${esc(close)}</p>
+    <p class="kw"><b>${tr('Keywords', 'Schlagwörter')}:</b> ${esc(kws)}</p>
+    <div class="row"><button type="button" id="regen" class="ghost">${tr('Another abstract', 'Anderes Abstract')}</button><button type="button" id="copyAbs" class="ghost">${tr('Copy abstract', 'Abstract kopieren')}</button><span class="small" id="copied" aria-live="polite"></span></div>
+  </article>`;
+  $('regen').onclick = () => { abstractNo++; renderPaper(); };
+  $('copyAbs').onclick = async () => {
+    const txt = `${title}\n${auths}\n\n${opener} ${theory} ${design} ${robust} ${close}\n\n${tr('Keywords', 'Schlagwörter')}: ${kws}`;
+    try { await navigator.clipboard.writeText(txt); $('copied').textContent = tr('Copied', 'Kopiert'); } catch (e) { $('copied').textContent = tr('Copy was blocked by the browser', 'Der Browser hat das Kopieren blockiert'); }
+  };
+}
+
+// ---------- forking paths ----------
+const roS = new ResizeObserver(() => renderForks());
+function renderForks() {
+  const recs = [...tried.values()];
+  const n = recs.length, nsig = recs.filter(r => r.p < 0.05).length;
+  $('fTries').textContent = n;
+  $('fSig').textContent = nsig;
+  $('fExp').textContent = fmt(n * 0.05, 1);
+  const bon = 0.05 / Math.max(n, 1);
+  $('fBon').textContent = bon < 0.001 ? bon.toExponential(1) : bon.toFixed(4);
+  const svg = $('pstrip'), W = svg.clientWidth || 600, H = 110, L = 10, R = 10;
+  const lx = p => L + (1 - (Math.log10(Math.max(p, 1e-8)) + 8) / 8) * 0 + ((Math.log10(Math.max(p, 1e-8)) + 8) / 8) * (W - L - R);
+  const tk = [1e-8, 1e-6, 1e-4, 0.01, 0.05, 1].map(p => `<line x1="${lx(p)}" x2="${lx(p)}" y1="18" y2="76" stroke="var(--line)"/><text x="${lx(p)}" y="96" text-anchor="middle">${p < 0.001 ? p.toExponential(0) : p}</text>`).join('');
+  const marks = recs.map(r => `<line x1="${lx(r.p).toFixed(1)}" x2="${lx(r.p).toFixed(1)}" y1="24" y2="70" stroke="${r.p < 0.05 ? 'var(--red)' : 'var(--mute)'}" stroke-width="2" stroke-opacity=".7"/>`).join('');
+  svg.innerHTML = tk + marks + `<line x1="${lx(bon)}" x2="${lx(bon)}" y1="12" y2="80" stroke="var(--ink)" stroke-dasharray="4 3" stroke-width="1.5"/><text x="${lx(bon) + 4}" y="12">Bonferroni</text>`;
+  const SAMPLE_L = { all: tr('all', 'alle'), west: tr('West', 'West'), east: tr('East', 'Ost'), rural: tr('Landkreise', 'Landkreise') };
+  const recLab = r => { const v = r.focal && (r.level === 'kreis' ? VKk : VKs)[r.focal]; return v ? lab(v) : (r.label || r.focal); };
+  const feLab = f => f === 'none' ? tr('none', 'keine') : f.split('+').map(k => FE_L[k] ? FE_LABEL(k) : k).join(' + ');
+  $('hist').innerHTML = `<thead><tr><th>#</th><th>${tr('Main predictor', 'Hauptprädiktor')}</th><th>${tr('Fixed effects', 'Fixe Effekte')}</th><th>SE</th><th>${tr('Sample', 'Stichprobe')}</th><th class="n">${tr('Estimate', 'Schätzwert')}</th><th class="n">p</th></tr></thead><tbody>` +
+    recs.slice().reverse().slice(0, 300).map((r, i) => `<tr><td>${n - i}</td><td>${esc(recLab(r))}${r.level && r.level !== 'kreis' ? ' (' + (r.level === 'LTW' ? tr('states, Landtag', 'Länder, Landtag') : tr('states, Bundestag', 'Länder, Bundestag')) + ')' : ''}</td><td>${esc(feLab(r.fe))}</td><td>${esc(SE_LABEL(r.se))}</td><td>${esc(SAMPLE_L[r.sample] || r.sample)}</td><td class="n">${fmt(r.b, 4)}</td><td class="n" style="${r.p < 0.05 ? 'color:var(--red);font-weight:600' : ''}">${fmtP(r.p)}</td></tr>`).join('') + '</tbody>';
+}
+
+// ---------- specification curve ----------
+const SE_SHORT = k => ({ iid: tr('classical', 'klassisch'), hc1: 'HC1', cl_ags: tr('cl. district', 'Cl. Kreis'), cl_st: tr('cl. state', 'Cl. Land') })[k];
+const CURVE_SAMPLE = ['all', 'west', 'east'];
+const CURVE_CTRL = ['none', 'econ', 'demo', 'both'];
+let curve = null;
+function runCurve() {
+  const base = readSpec();
+  const out = [], CURVE_FE = LEVELS[LEVEL].curveFE, CURVE_SE = LEVELS[LEVEL].curveSE, CS = CONTROL_SETS();
+  CURVE_FE.forEach(([fl, fe], fi) => CURVE_SAMPLE.forEach((sm, si) => CURVE_CTRL.forEach((cs, ci) => [false].forEach((wt, wi) => {
+    const s = Object.assign({}, base, { fe, sample: sm, ctrls: CS[cs].filter(k => k !== base.focal), wt });
+    const r = estimate(s);
+    if (r.error || !r.names.includes(s.focal)) return;
+    const j = r.names.indexOf(s.focal);
+    CURVE_SE.forEach((se, ei) => {
+      const x = stat(r, se, j);
+      out.push(Object.assign(x, { fi, si, ci, wi, ei, spec: Object.assign({}, s, { se }) }));
+      record(Object.assign({}, s, { se }), x, r.n);
+    });
+  }))));
+  saveTried();
+  out.sort((a, b) => a.b - b.b);
+  curve = { focal: base.focal, level: LEVEL, rows: out };
+  const pos = out.filter(o => o.p < 0.05 && o.b > 0).length, neg = out.filter(o => o.p < 0.05 && o.b < 0).length;
+  curveSummary();
+  drawCurve();
+  $('nSpecs').textContent = tried.size;
+  renderForks();
+  return out;
+}
+function curveSummary() {
+  if (!curve) return;
+  const out = curve.rows, pos = out.filter(o => o.p < 0.05 && o.b > 0).length, neg = out.filter(o => o.p < 0.05 && o.b < 0).length;
+  $('curveSum').textContent = tr(`${out.length} estimable specifications: ${pos} significantly positive, ${neg} significantly negative, ${out.length - pos - neg} not significant.`, `${out.length} schätzbare Spezifikationen: ${pos} signifikant positiv, ${neg} signifikant negativ, ${out.length - pos - neg} nicht signifikant.`);
+  $('curveTitle').textContent = `${tr('Specification curve', 'Spezifikationskurve')}: ${lab((curve.level === 'kreis' ? VKk : VKs)[curve.focal])}`;
+}
+const roC = new ResizeObserver(() => drawCurve());
+function drawCurve() {
+  const svg = $('curve');
+  if (!curve || !curve.rows.length) { svg.innerHTML = `<text x="10" y="30">${esc(tr(`Press "${$('runCurve').textContent}" to fill this in for the current main predictor.`, `Klicke „${$('runCurve').textContent}“, um die Kurve für den aktuellen Hauptprädiktor zu füllen.`))}</text>`; svg.setAttribute('height', 60); svg.style.height = '60px'; return; }
+  const rows = curve.rows, W = svg.clientWidth || 800, L = 150, R = 10, top = 10, ch = 220;
+  const LC = LEVELS[curve.level];
+  const groups = [[tr('Fixed effects', 'Fixe Effekte'), LC.curveFE.map(f => tr(...f[0])), 'fi'], [tr('Standard errors', 'Standardfehler'), LC.curveSE.map(SE_SHORT), 'ei'], [tr('Sample', 'Stichprobe'), [tr('all', 'alle'), 'West', tr('East', 'Ost')], 'si'], [tr('Controls', 'Kontrollen'), [tr('none', 'keine'), tr('economic', 'ökonomisch'), tr('demographic', 'demografisch'), tr('both', 'beide')], 'ci']];
+  const lineH = 12;
+  let yy = top + ch + 26;
+  const nRows = groups.reduce((s, g) => s + g[1].length, 0);
+  const H = yy + nRows * lineH + groups.length * 8 + 10;
+  svg.setAttribute('height', H); svg.style.height = H + 'px';
+  let lo = Math.min(...rows.map(r => r.lo)), hi = Math.max(...rows.map(r => r.hi));
+  lo = Math.min(lo, 0); hi = Math.max(hi, 0);
+  const sx = i => L + (i + 0.5) / rows.length * (W - L - R), sy = v => top + (1 - (v - lo) / ((hi - lo) || 1)) * ch;
+  const colr = r => r.p < 0.05 ? 'var(--red)' : 'var(--mute)';
+  let g = `<line x1="${L}" x2="${W - R}" y1="${sy(0)}" y2="${sy(0)}" stroke="var(--ink)" stroke-width="1"/>`;
+  g += `<text x="${L - 8}" y="${sy(hi) + 4}" text-anchor="end">${fmt(hi, 3)}</text><text x="${L - 8}" y="${sy(lo) + 4}" text-anchor="end">${fmt(lo, 3)}</text><text x="${L - 8}" y="${sy(0) + 4}" text-anchor="end">0</text>`;
+  rows.forEach((r, i) => { g += `<line x1="${sx(i)}" x2="${sx(i)}" y1="${sy(r.lo)}" y2="${sy(r.hi)}" stroke="${colr(r)}" stroke-opacity=".35"/><circle cx="${sx(i)}" cy="${sy(r.b)}" r="1.8" fill="${colr(r)}"/>`; });
+  groups.forEach(([gl, labs, f]) => {
+    g += `<text x="4" y="${yy + 9}" style="font-weight:600;fill:var(--ink)">${esc(gl)}</text>`;
+    yy += 12;
+    labs.forEach((lb, li) => {
+      g += `<text x="${L - 8}" y="${yy + 9}" text-anchor="end">${esc(lb)}</text>`;
+      rows.forEach((r, i) => { if (r[f] === li) g += `<rect x="${sx(i) - 0.8}" y="${yy + 2}" width="1.6" height="8" fill="${colr(r)}"/>`; });
+      yy += lineH;
+    });
+    yy += 8;
+  });
+  svg.innerHTML = g;
+}
+function hackIt() {
+  const rows = (curve && curve.focal === $('focal').value && curve.level === LEVEL) ? curve.rows : runCurve();
+  if (!rows.length) return;
+  const best = rows.reduce((a, b) => (b.p < a.p ? b : a));
+  const s = best.spec;
+  LEVELS[LEVEL].fe.forEach(([f]) => { $('fe_' + f).checked = s.fe.includes(f); });
+  $('se').value = s.se; $('sample').value = s.sample;
+  document.querySelectorAll('#ctrls .chip').forEach(b => b.setAttribute('aria-pressed', s.ctrls.includes(b.dataset.k) ? 'true' : 'false'));
+  update();
+  document.querySelector('main').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+
+function renderProv() {
+  const all = V.concat(VS);
+  const labs = (srcs, fix = {}) => [...new Set(all.filter(v => srcs.includes(v.src) && !v.k.startsWith('sa_')).map(v => fix[v.k] ? tr(...fix[v.k]) : lab(v)))];
+  const stat = labs(['crop', 'land', 'marr', 'waste', 'tour', 'acc', 'birth', 'pop', 's_fruit', 's_crop', 's_unemp', 's_pop'], { unemp: ['Unemployment rate (states)', 'Arbeitslosenquote (Länder)'] });
+  stat.splice(stat.indexOf(lab(VKs.sf_apples)) + 1, 0, tr('Apple harvest by variety (20 varieties)', 'Apfelernte nach Sorten (20 Sorten)'));
+  const inkar = labs(['inkar', 's_inkar'], { unemployment_rate: ['Unemployment rate (districts)', 'Arbeitslosenquote (Kreise)'] });
+  const rows = [
+    [tr('GERDA, German Election Database (Heddesheimer, Hilbig, Sichart and Wiedemann 2025)', 'GERDA, German Election Database (Heddesheimer, Hilbig, Sichart und Wiedemann 2025)'), [tr('AfD second-vote share at Bundestag and Landtag elections (outcome)', 'AfD-Zweitstimmenanteil bei Bundestags- und Landtagswahlen (abhängige Variable)')], tr('Municipal results harmonised to 2025 boundaries, summed to districts and states', 'Gemeindeergebnisse, harmonisiert auf den Gebietsstand 2025, summiert auf Kreise und Länder')],
+    [tr('Statistical Offices of the Federation and the Länder: Regionaldatenbank Deutschland (districts) and GENESIS-Online, Destatis (states)', 'Statistische Ämter des Bundes und der Länder: Regionaldatenbank Deutschland (Kreise) und GENESIS-Online, Destatis (Länder)'), stat,
+      '12411-01-01-4, 12611-02-01-4, 12612-03-01-4, 32121-01-02-4, 33111-01-01-4, 33111-02-01-4, 33111-02-02-4, 41241-01-03-4, 45412-01-02-4, 45412-01-03-4, 46241-01-03-4, 46241-01-04-4; 12411-0010, 13211-0007, 41241-0010, 41243-0010, 41243-0012'],
+    [tr('INKAR 2025, Federal Institute for Research on Building, Urban Affairs and Spatial Development (BBSR), via the gerda R package', 'INKAR 2025, Bundesinstitut für Bau-, Stadt- und Raumforschung (BBSR), über das R-Paket gerda'), inkar, tr('District indicators; for states, averaged with population weights', 'Kreisindikatoren; für Länder bevölkerungsgewichtet gemittelt')]
+  ];
+  $('prov').innerHTML = `<thead><tr><th>${tr('Source', 'Quelle')}</th><th>${tr('Variables', 'Variablen')}</th><th>${tr('Tables and notes', 'Tabellen und Hinweise')}</th></tr></thead><tbody>` +
+    rows.map(([src, vars, tab]) => `<tr><td>${esc(src)}</td><td>${esc(vars.join(', '))}</td><td class="small">${esc(tab)}</td></tr>`).join('') + '</tbody>';
+}
+
+// ---------- boot ----------
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-de]').forEach(el => {
+    if (el.dataset.en == null) el.dataset.en = el.innerHTML;
+    el.innerHTML = LANG === 'de' ? el.dataset.de : el.dataset.en;
+  });
+  $('langBtn').textContent = LANG === 'de' ? 'English' : 'Deutsch';
+  $('langBtn').lang = LANG === 'de' ? 'en' : 'de';
+  document.querySelector('.tabs').setAttribute('aria-label', tr('Sections', 'Bereiche'));
+  const AR = { level: ['Level and election', 'Ebene und Wahl'], focal: ['Main predictor', 'Hauptprädiktor'], se: ['Standard errors', 'Standardfehler'], sample: ['Sample', 'Stichprobe'], plot: ['Partial regression plot', 'Partielles Regressionsdiagramm'], pstrip: ['p-values of every specification tried', 'p-Werte aller ausprobierten Spezifikationen'], curve: ['Specification curve', 'Spezifikationskurve'] };
+  for (const [id, l] of Object.entries(AR)) $(id).setAttribute('aria-label', tr(...l));
+  document.title = 'brownApples';
+}
+function setLang(l) {
+  LANG = l; try { localStorage.setItem('fa_lang', l); } catch (e) {}
+  const keep = D ? readSpec() : null;
+  applyLang();
+  buildLevel(keep);
+  renderProv();
+  curveSummary();
+  if (D) update(false);
+}
+async function boot() {
+  applyLang();
+  buildYears();
+  buildLevel();
+  renderProv();
+  $('langBtn').onclick = () => setLang(LANG === 'de' ? 'en' : 'de');
+  $('vBig').textContent = tr('Loading data…', 'Daten werden geladen…');
+  try {
+    const [r1, r2] = await Promise.all([fetch('data.json'), fetch('state.json')]);
+    D = await r1.json(); S = await r2.json();
+  } catch (e) {
+    $('vBig').textContent = tr('Could not load the data', 'Die Daten konnten nicht geladen werden');
+    return;
+  }
+  N = D.year.length;
+  ST = D.ags.map(a => a.slice(0, 2));
+  SY = D.ags.map((a, i) => a.slice(0, 2) + '_' + D.year[i]);
+  loadTried();
+  $('ctl').addEventListener('change', e => { if (e.target.id === 'level') buildLevel(); update(); });
+  $('ctrls').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); update(); });
+  $('reset').onclick = $('reset2').onclick = () => { tried.clear(); saveTried(); curve = null; drawCurve(); $('curveSum').textContent = ''; $('curveTitle').textContent = tr('Specification curve', 'Spezifikationskurve'); update(); };
+  $('runCurve').onclick = () => { $('curveSum').textContent = tr('Running…', 'Rechne…'); setTimeout(runCurve, 20); };
+  $('hackIt').onclick = () => { $('curveSum').textContent = tr('Searching…', 'Suche…'); setTimeout(hackIt, 20); };
+  update();
+  roP.observe($('plot')); roS.observe($('pstrip')); roC.observe($('curve'));
+}
+function route() {
+  const v = ['about', 'data'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'play';
+  ['play', 'about', 'data'].forEach(k => { $('v-' + k).hidden = k !== v; $('t-' + k).toggleAttribute('aria-current', k === v); if (k === v) $('t-' + k).setAttribute('aria-current', 'page'); });
+  if (v === 'play') { drawPlot(); renderForks(); drawCurve(); }
+  else if (scrollY > document.querySelector('.tabs').offsetTop) document.querySelector('.tabs').scrollIntoView();
+}
+addEventListener('hashchange', route);
+route();
+boot();
+}
+</script>
+</body>
+</html>
