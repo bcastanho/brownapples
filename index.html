@@ -217,7 +217,7 @@ footer.band{background:var(--field);color:#d7e6d4;font-size:14px}
       </div>
       <div class="ci" id="nums"></div>
       <svg id="plot" role="img" aria-label="Partial regression plot"></svg>
-      <p class="small" id="plotNote" data-de="Jeder Punkt ist eine Beobachtung, nachdem für fixe Effekte und Kovariaten kontrolliert wurde; die Linie ist die geschätzte Steigung.">Each dot is one observation after the fixed effects and covariates are controlled for; the line is the estimated slope.</p>
+      <p class="small" id="plotNote" data-de="Jeder Punkt ist eine Beobachtung, nachdem für fixe Effekte und Kovariaten kontrolliert wurde, dargestellt um die Stichprobenmittelwerte; die Linie ist die geschätzte Steigung.">Each dot is one observation after the fixed effects and covariates are controlled for, shown around the sample averages; the line is the estimated slope.</p>
       <div class="tbl"><table class="stack" id="coefs"></table></div>
       <details id="rcBox"><summary data-de="Dieses Modell in R reproduzieren">Reproduce this model in R</summary><div id="rcode"></div></details>
       <div id="paperSlot"></div>
@@ -267,22 +267,22 @@ footer.band{background:var(--field);color:#d7e6d4;font-size:14px}
   <div class="wrap" style="max-width:860px">
     <div data-l="en">
     <h2>About brownApples</h2>
-    <p><b>brownApples</b> lets you predict AfD vote share with whatever you like, at the level of the 400 districts or the 16 states, and see how much the answer depends on the choices you make on the way: fixed effects, standard errors, sample, controls, transformations and weights. The counter and the garden of forking paths keep score of how many specifications you have tried, and the specification curve runs them all at once.</p>
+    <p><b>brownApples</b> lets you predict AfD vote share with whatever you like, at the level of the 400 districts or the 16 states, and see how much the answer depends on the choices you make on the way: fixed effects, standard errors, sample and controls. Nothing is estimated until you press Run model, and each new model you run is counted. The counter and the garden of forking paths keep score of how many specifications you have tried, and the specification curve runs them all at once.</p>
     <p>It is meant for students: a place to play with regression and fixed effects, and to watch p-hacking happen in real time. The abstracts are generated in your browser from fixed templates; no real paper, author or journal is quoted.</p>
     <p>It is inspired by Andrew Heiss's <a href="https://stats.andrewheiss.com/hack-your-way/">Hack your way</a>, built on US election data, and by FiveThirtyEight's "Hack Your Way to Scientific Glory", which is no longer online.</p>
     <h3 style="margin-top:22px">How the estimation works</h3>
-    <p>Everything runs in your browser, in a small JavaScript engine written for this page: least squares with fixed effects, and classical, robust or clustered standard errors computed the way the R package fixest computes them. The results match fixest; <a href="#data">replicate.R</a> re-runs any model in R.</p>
+    <p>Everything runs in your browser, in a small JavaScript engine written for this page: least squares with fixed effects, and classical, robust or clustered standard errors computed the way the R package fixest computes them. The results match fixest; <a href="#data">replicate.R</a> re-runs any model in R. The scatter plot shows each observation after the fixed effects and covariates are taken out, shifted back to the sample averages so the axes stay in percent and the predictor's own units.</p>
     <h3 style="margin-top:22px">Who made this</h3>
     <p><b><a href="https://bcastanho.github.io">Bruno Castanho Silva</a></b>, a political scientist who spends too much time looking at problematic regression tables.</p>
     <p class="small">Privacy: this site counts anonymous page visits with <a href="https://www.goatcounter.com">GoatCounter</a>. No cookies, no personal data, no tracking across sites.</p>
     </div>
     <div data-l="de">
     <h2>Über brownApples</h2>
-    <p>Mit <b>brownApples</b> kannst du den AfD-Stimmenanteil mit allem vorhersagen, was dir einfällt, auf Ebene der 400 Kreise oder der 16 Länder, und sehen, wie stark das Ergebnis von den Entscheidungen auf dem Weg abhängt: fixe Effekte, Standardfehler, Stichprobe, Kontrollvariablen, Transformationen und Gewichte. Der Zähler und der Garten der Pfade halten fest, wie viele Spezifikationen du ausprobiert hast, und die Spezifikationskurve rechnet sie alle auf einmal.</p>
+    <p>Mit <b>brownApples</b> kannst du den AfD-Stimmenanteil mit allem vorhersagen, was dir einfällt, auf Ebene der 400 Kreise oder der 16 Länder, und sehen, wie stark das Ergebnis von den Entscheidungen auf dem Weg abhängt: fixe Effekte, Standardfehler, Stichprobe und Kontrollvariablen. Geschätzt wird erst, wenn du „Modell rechnen“ drückst, und jedes neue Modell wird gezählt. Der Zähler und der Garten der Pfade halten fest, wie viele Spezifikationen du ausprobiert hast, und die Spezifikationskurve rechnet sie alle auf einmal.</p>
     <p>Gedacht ist es für Studierende: ein Ort, um mit Regression und fixen Effekten zu spielen und P-Hacking in Echtzeit zu beobachten. Die Abstracts werden in deinem Browser aus festen Vorlagen erzeugt; kein echtes Paper, keine echte Autorin, kein echtes Journal wird zitiert.</p>
     <p>Inspiriert ist die Seite von Andrew Heiss' <a href="https://stats.andrewheiss.com/hack-your-way/">Hack your way</a> mit Daten zu US-Wahlen und von „Hack Your Way to Scientific Glory“ von FiveThirtyEight, das nicht mehr online ist.</p>
     <h3 style="margin-top:22px">Wie geschätzt wird</h3>
-    <p>Alles läuft in deinem Browser, in einer kleinen JavaScript-Engine, die für diese Seite geschrieben wurde: Kleinste Quadrate mit fixen Effekten und klassische, robuste oder geclusterte Standardfehler, berechnet wie im R-Paket fixest. Die Ergebnisse stimmen mit fixest überein; <a href="#data">replicate.R</a> rechnet jedes Modell in R nach.</p>
+    <p>Alles läuft in deinem Browser, in einer kleinen JavaScript-Engine, die für diese Seite geschrieben wurde: Kleinste Quadrate mit fixen Effekten und klassische, robuste oder geclusterte Standardfehler, berechnet wie im R-Paket fixest. Die Ergebnisse stimmen mit fixest überein; <a href="#data">replicate.R</a> rechnet jedes Modell in R nach. Das Streudiagramm zeigt jede Beobachtung, nachdem fixe Effekte und Kovariaten herausgerechnet wurden, verschoben auf die Stichprobenmittelwerte, damit die Achsen in Prozent und in den Einheiten des Prädiktors bleiben.</p>
     <h3 style="margin-top:22px">Wer das gemacht hat</h3>
     <p><b><a href="https://bcastanho.github.io">Bruno Castanho Silva</a></b>, Politikwissenschaftler, der zu viel Zeit mit problematischen Regressionstabellen verbringt.</p>
     <p class="small">Datenschutz: Diese Seite zählt anonyme Seitenaufrufe mit <a href="https://www.goatcounter.com">GoatCounter</a>. Keine Cookies, keine personenbezogenen Daten, kein seitenübergreifendes Tracking.</p>
@@ -614,6 +614,7 @@ function estimate(s) {
   if (r.error) return r;
   r.idx = r.keep ? r.keep.map(j => idx[j]) : idx;
   r.logDrop = logDrop;
+  { const ks = r.keep || y.map((_, i) => i), mean = a => ks.reduce((t, i) => t + a[i], 0) / ks.length; r.yMean = mean(y); r.xMean = mean(X[0]); }
   r.sdFocal = (() => { const c = X[0]; const m = c.reduce((a, b) => a + b, 0) / c.length; return Math.sqrt(c.reduce((a, b) => a + (b - m) ** 2, 0) / (c.length - 1)); })();
   return r;
 }
@@ -745,7 +746,7 @@ function drawPlot() {
     const g = new Array(m).fill(0); for (let c = m - 1; c >= 0; c--) { let s = b[c]; for (let z = c + 1; z < m; z++) s -= A[c][z] * g[z]; g[c] = s / A[c][c]; }
     return Float64Array.from(v, (x, i) => x - others.reduce((s, o, a) => s + o[i] * g[a], 0));
   };
-  const xr = resid(r.Xd[j]), yr = resid(r.yd);
+  const xm = j === 0 ? r.xMean : 0, xr = resid(r.Xd[j]).map(v => v + xm), yr = resid(r.yd).map(v => v + r.yMean);
   const W = svg.clientWidth || 600, H = svg.clientHeight || 320, L = 62, R = 12, Tm = 10, B = 46;
   const q = (arr, p) => { const s = Float64Array.from(arr).sort(); return s[Math.floor(p * (s.length - 1))]; };
   const trim = n < 300 ? 0 : 0.005;
@@ -760,7 +761,7 @@ function drawPlot() {
   const xt = ticks(x0, x1, 6).map(v => `<text x="${sx(v)}" y="${H - B + 16}" text-anchor="middle">${fmt(v, 2)}</text>`).join('');
   const yt = ticks(y0, y1, 5).map(v => `<text x="${L - 6}" y="${sy(v) + 4}" text-anchor="end">${fmt(v, 1)}</text><line x1="${L}" x2="${W - R}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--line)"/>`).join('');
   svg.innerHTML = `${yt}<g fill="${col}" fill-opacity=".28">${dots}</g>
-    <line x1="${sx(x0)}" y1="${sy(st.b * x0)}" x2="${sx(x1)}" y2="${sy(st.b * x1)}" stroke="${lc}" stroke-width="3"/>${xt}
+    <line x1="${sx(x0)}" y1="${sy(r.yMean + st.b * (x0 - xm))}" x2="${sx(x1)}" y2="${sy(r.yMean + st.b * (x1 - xm))}" stroke="${lc}" stroke-width="3"/>${xt}
     <text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${esc(lab(VK[last.s.focal]))}</text>
     <text transform="translate(12 ${(Tm + H - B) / 2}) rotate(-90)" text-anchor="middle" style="fill:var(--ink);font-weight:600">${tr('AfD vote share', 'AfD-Stimmenanteil')}</text>`;
 }
