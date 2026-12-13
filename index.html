@@ -908,7 +908,7 @@ function renderForks() {
   const n = recs.length, nsig = recs.filter(r => r.p < 0.05).length;
   $('fTries').textContent = n;
   $('fSig').textContent = nsig;
-  $('fExp').textContent = fmt(n * 0.05, 1);
+  $('fExp').textContent = fmt(n * 0.05, n < 20 ? 2 : 1);
   const bon = 0.05 / Math.max(n, 1);
   $('fBon').textContent = bon < 0.001 ? bon.toExponential(1) : bon.toFixed(4);
   const svg = $('pstrip'), W = svg.clientWidth || 600, H = 110, L = 10, R = 10;
