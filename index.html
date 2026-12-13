@@ -241,6 +241,7 @@ footer.band{background:var(--field);color:#d7e6d4;font-size:14px}
     <p>Everything runs in your browser, in a small JavaScript engine written for this page: least squares with fixed effects, and classical, robust or clustered standard errors computed the way the R package fixest computes them. The results match fixest; <a href="#data">replicate.R</a> re-runs any model in R.</p>
     <h3 style="margin-top:22px">Who made this</h3>
     <p><b><a href="https://bcastanho.github.io">Bruno Castanho Silva</a></b>, a political scientist who spends too much time looking at problematic regression tables.</p>
+    <p class="small">Privacy: this site counts anonymous page visits with <a href="https://www.goatcounter.com">GoatCounter</a>. No cookies, no personal data, no tracking across sites.</p>
     </div>
     <div data-l="de">
     <h2>Über brownApples</h2>
@@ -251,6 +252,7 @@ footer.band{background:var(--field);color:#d7e6d4;font-size:14px}
     <p>Alles läuft in deinem Browser, in einer kleinen JavaScript-Engine, die für diese Seite geschrieben wurde: Kleinste Quadrate mit fixen Effekten und klassische, robuste oder geclusterte Standardfehler, berechnet wie im R-Paket fixest. Die Ergebnisse stimmen mit fixest überein; <a href="#data">replicate.R</a> rechnet jedes Modell in R nach.</p>
     <h3 style="margin-top:22px">Wer das gemacht hat</h3>
     <p><b><a href="https://bcastanho.github.io">Bruno Castanho Silva</a></b>, Politikwissenschaftler, der zu viel Zeit mit problematischen Regressionstabellen verbringt.</p>
+    <p class="small">Datenschutz: Diese Seite zählt anonyme Seitenaufrufe mit <a href="https://www.goatcounter.com">GoatCounter</a>. Keine Cookies, keine personenbezogenen Daten, kein seitenübergreifendes Tracking.</p>
     </div>
   </div>
 </section>
@@ -874,7 +876,7 @@ function drawCurve() {
   const lineH = 12;
   let yy = top + ch + 26;
   const nRows = groups.reduce((s, g) => s + g[1].length, 0);
-  const H = yy + nRows * lineH + groups.length * 8 + 10;
+  const H = yy + nRows * lineH + groups.length * (12 + 8) + 16;
   svg.setAttribute('height', H); svg.style.height = H + 'px';
   let lo = Math.min(...rows.map(r => r.lo)), hi = Math.max(...rows.map(r => r.hi));
   lo = Math.min(lo, 0); hi = Math.max(hi, 0);
@@ -983,5 +985,6 @@ route();
 boot();
 }
 </script>
+<script data-goatcounter="https://brownapples.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
