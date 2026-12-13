@@ -7,12 +7,12 @@
 <title>brownApples</title>
 <meta name="claude:search" content="An interactive regression playground for predicting AfD vote share across 400 German districts and four federal elections. Pick predictors from unemployment to wheat yields, household garbage and December births, toggle fixed effects and standard errors, and watch a counter of specifications tried. Includes a specification curve and a generator of mock paper abstracts that satirise whimsical-predictor research.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0e1710);--ink:light-dark(#14211a,#e7efe5);--mute:light-dark(#4f5f55,#a6b5aa);
 --field:light-dark(#1f4a2a,#14301c);--fieldink:#f2f7ef;--leaf:light-dark(#eef5e8,#16231a);--line:light-dark(#d5e0d2,#2a3b2e);
---red:light-dark(#d32a3c,#ff5a69);--redbg:light-dark(#fde9eb,#3a1519);--ok:light-dark(#2c6e3a,#7fd08f);--card:light-dark(#ffffff,#132018)}
+--brown:light-dark(#8a5a33,#d09a68);--brownbg:light-dark(#f3e8dc,#2c2015);--red:light-dark(#d32a3c,#ff5a69);--redbg:light-dark(#fde9eb,#3a1519);--ok:light-dark(#2c6e3a,#7fd08f);--card:light-dark(#ffffff,#132018)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -25,16 +25,16 @@ p{margin:0 0 10px}
 a{color:inherit}
 .band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-header.band{background:var(--field);color:var(--fieldink);padding-bottom:22px}
-header .top{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
-header h1{font-size:clamp(38px,6vw,64px);font-weight:800;letter-spacing:-.02em}
-header p{max-width:760px;color:#d7e6d4;margin:10px 0 0}
-header p.sub{font-family:Archivo,Inter,sans-serif;font-size:clamp(18px,2.2vw,24px);font-weight:600;color:#fff;margin:6px 0 0}
-.apple{width:64px;height:64px;flex:none}
-.counter{margin-left:auto;text-align:right;font-family:Archivo,sans-serif}
-.counter b{display:block;font-size:44px;line-height:1}
-.counter span{font-size:14px;color:#cfe1cb}
-.counter .reset2{display:block;margin:4px 0 0 auto;background:transparent;border:1px solid #ffffff55;color:#fff;min-height:28px;padding:2px 10px;font-size:13px;font-weight:500}
+header.band{background:var(--field);color:var(--fieldink);padding-block:18px 14px}
+header .top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{font-size:clamp(32px,4.2vw,46px);font-weight:800;letter-spacing:-.02em}
+header p{max-width:820px;color:#d7e6d4;margin:8px 0 0;font-size:15px}
+header p.sub{font-family:Archivo,Inter,sans-serif;font-size:clamp(16px,1.8vw,20px);font-weight:600;color:#fff;margin:2px 0 0}
+.apple{width:48px;height:48px;flex:none}
+.counter{margin-left:auto;display:flex;align-items:center;gap:8px;color:#cfe1cb;font-size:14px}
+.counter b{font-family:Archivo,sans-serif;font-size:22px;color:#fff;line-height:1}
+.counter .reset2{background:transparent;border:1px solid #ffffff55;color:#fff;min-height:30px;padding:2px 10px;font-size:13px;font-weight:500}
+@media(max-width:560px){.counter span{display:none}}
 main.band{padding-top:22px}
 .grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -44,10 +44,15 @@ legend{font-weight:600;font-family:Archivo,sans-serif;font-size:16px;margin-bott
 label{display:flex;gap:8px;align-items:center;font-size:15px;min-height:30px;cursor:pointer}
 select{font:16px Inter,sans-serif;width:100%;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(--field);flex:none}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+:focus-visible{outline:3px solid var(--brown);outline-offset:2px}
 button{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 16px;border-radius:10px;border:0;background:var(--field);color:var(--fieldink);cursor:pointer}
 button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 button.red{background:var(--red);color:#fff}
+button.run{background:var(--brown);color:#fff}
+.runbar{position:sticky;bottom:0;display:flex;flex-direction:column;gap:6px;padding:12px 0 10px;margin:4px 0 8px;background:var(--leaf);border-top:1px solid var(--line);z-index:2}
+.runbar button{width:100%;font-size:16px}
+.runbar button.pending{box-shadow:0 0 0 4px var(--brownbg)}
+section.stale .verdict,section.stale #nums,section.stale #plot,section.stale #coefs,section.stale #paperSlot{opacity:.45;transition:opacity .2s}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .chip{color:var(--ink);font-size:13px;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);cursor:pointer;min-height:30px;display:inline-flex;align-items:center;gap:6px}
@@ -59,11 +64,18 @@ button.red{background:var(--red);color:#fff}
 .verdict .big{font-family:Archivo,sans-serif;font-size:clamp(30px,4.4vw,48px);font-weight:800;line-height:1}
 .verdict .big.sig{color:var(--red)}
 .verdict .what{font-size:15px;color:var(--mute);margin-top:6px}
-.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
-@media(max-width:560px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.nums div{background:var(--leaf);border-radius:10px;padding:10px 12px}
-.nums b{display:block;font-family:Archivo,sans-serif;font-size:22px}
-.nums span{font-size:13px;color:var(--mute)}
+.ci{margin:0 0 16px;background:var(--leaf);border-radius:12px;padding:14px 16px 10px}
+.ci .head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.ci .est{font-family:Archivo,sans-serif;font-size:26px;font-weight:700}
+.ci .est small{font:500 15px Inter,sans-serif;color:var(--mute);margin-left:6px}
+.ci .track{position:relative;height:34px;margin:10px 0 4px}
+.ci .axis{position:absolute;left:0;right:0;top:16px;border-top:1px solid var(--line)}
+.ci .zero{position:absolute;top:2px;bottom:2px;border-left:2px dashed var(--ink);opacity:.55}
+.ci .zl{position:absolute;top:-2px;font-size:12px;color:var(--mute);transform:translateX(-50%)}
+.ci .bar{position:absolute;top:11px;height:10px;border-radius:5px;background:var(--mute);opacity:.45}
+.ci .dot{position:absolute;top:8px;width:16px;height:16px;border-radius:50%;background:var(--mute);transform:translateX(-50%);border:2px solid var(--card)}
+.ci.sig .bar,.ci.sig .dot{background:var(--red)}.ci.sig .est{color:var(--red)}
+.ci .meta{font-size:13px;color:var(--mute)}
 svg text{fill:var(--mute);font:12px Inter,sans-serif}
 #plot{width:100%;height:340px;display:block}
 .tbl{overflow-x:auto}
@@ -71,13 +83,19 @@ table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .note{background:var(--leaf);border-radius:10px;padding:10px 14px;font-size:14px;margin-top:12px}
-.paper{background:var(--card);border:1.5px solid var(--ink);border-radius:4px;padding:clamp(18px,3vw,34px);margin-top:20px;box-shadow:6px 6px 0 var(--red)}
-.paper .jr{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:14px}
-.paper h3{font-size:clamp(22px,2.6vw,30px);margin-bottom:6px}
-.paper .au{font-size:14px;color:var(--mute);margin-bottom:14px}
-.paper .abs{font-size:16px;max-width:72ch}
-.paper .abs b{font-family:Archivo,sans-serif}
-.paper .kw{font-size:14px;margin-top:10px}
+.mock{font-size:13px;color:var(--mute);margin:22px 0 6px}
+.paper{background:light-dark(#fffdf8,#1b1a16);color:light-dark(#1d1b16,#ece6da);border:1px solid var(--line);border-radius:2px;padding:clamp(18px,3.4vw,40px);box-shadow:0 1px 2px #0002,0 10px 28px -12px #0004;font-family:'Source Serif 4',Georgia,serif}
+.paper .mast{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:3px double currentColor;padding-bottom:8px}
+.paper .jn{font-size:clamp(18px,2.2vw,24px);font-weight:600;font-style:italic}
+.paper .vol{font-size:13px;opacity:.75}
+.paper .kind{font-size:13px;opacity:.7;margin:12px 0 6px;font-style:italic}
+.paper h3{font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:clamp(22px,2.8vw,32px);line-height:1.15;margin-bottom:8px}
+.paper .au{font-size:16px;font-style:italic;margin-bottom:6px}
+.paper .dates{font-size:13px;opacity:.7;border-bottom:1px solid light-dark(#d9d2c3,#3b372e);padding-bottom:12px;margin-bottom:14px}
+.paper .abs{font-size:17px;line-height:1.6;max-width:72ch;text-align:justify;hyphens:auto}
+.paper .abs b{font-weight:600}
+.paper .kw{font-size:14px;margin-top:12px}
+.paper .row{margin-top:16px;font-family:Inter,sans-serif}
 .paper .fn{font-size:13px;color:var(--mute);border-top:1px solid var(--line);margin-top:14px;padding-top:8px}
 .band.alt{background:var(--leaf)}
 .fork{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:14px 0}
@@ -94,14 +112,25 @@ details{margin-top:10px}
 summary{cursor:pointer;font-weight:600;min-height:32px}
 .tabs{background:var(--field);padding:0 max(4vw,16px);border-top:1px solid #ffffff22;position:sticky;top:0;z-index:5}
 .tabs a{color:#d7e6d4;text-decoration:none;font-weight:600;padding:12px 4px;margin-right:18px;min-height:44px;display:inline-flex;align-items:center;border-bottom:3px solid transparent}
-.tabs a[aria-current=page]{color:#fff;border-bottom-color:var(--red)}
+.tabs a[aria-current=page]{color:#fff;border-bottom-color:#d09a68}
 pre.rc{background:var(--leaf);border-radius:10px;padding:10px 14px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-x:auto;margin:8px 0}
-blockquote{margin:12px 0;padding:4px 0 4px 18px;border-left:4px solid var(--red);max-width:72ch}
+blockquote{margin:12px 0;padding:4px 0 4px 18px;border-left:4px solid var(--brown);max-width:72ch}
 blockquote p{font-style:italic}
-.tabs button.lang{margin-left:auto;background:transparent;border:1.5px solid #ffffff55;color:#fff;min-height:34px;padding:4px 12px;font-size:14px}
+.tabs button.lang{margin-left:10px;background:transparent;border:1.5px solid #ffffff55;color:#fff;min-height:34px;padding:4px 12px;font-size:14px}
 html[lang=de] [data-l=en],html[lang=en] [data-l=de]{display:none}
 footer.band{background:var(--field);color:#d7e6d4;font-size:14px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+.sheetbtn{display:none}
+@media(max-width:900px){
+  body{padding-bottom:150px}
+  #ctl{position:fixed;left:0;right:0;bottom:0;z-index:20;max-height:82vh;overflow-y:auto;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px #0004;display:flex;flex-direction:column;padding-top:6px;transform:translateY(calc(100% - 132px));transition:transform .25s ease}
+  #ctl.open{transform:none}
+  .sheetbtn{display:flex;justify-content:space-between;align-items:center;order:-2;width:100%;background:transparent;color:var(--ink);padding:8px 2px;min-height:44px;font-family:Archivo,sans-serif;font-size:16px}
+  .sheetbtn::before{content:"";position:absolute;left:50%;top:6px;width:40px;height:4px;border-radius:2px;background:var(--line);transform:translateX(-50%)}
+  #ctl.open .chev{transform:rotate(180deg)}
+  .runbar{order:-1;position:static;border-top:0;margin:0 0 12px;padding:0}
+  #runHint{display:none}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -123,17 +152,17 @@ footer.band{background:var(--field);color:#d7e6d4;font-size:14px}
         <h1>brownApples</h1>
         <p class="sub" data-de="Was erklärt den AfD-Stimmenanteil?">What predicts AfD vote share?</p>
       </div>
-      <div class="counter" aria-live="polite"><b id="nSpecs">0</b><span data-de="Spezifikationen ausprobiert">specifications tried</span><button type="button" id="reset2" class="reset2" data-de="zurücksetzen">reset</button></div>
     </div>
-    <p data-de="Ein Regressions-Spielplatz für den AfD-Stimmenanteil: 400 deutsche Kreise bei den Bundestagswahlen 2013 bis 2025 oder die 16 Länder bei Bundestags- und Landtagswahlen. Wähle Prädiktoren und fixe Effekte und behalte den Zähler im Blick: Jede neue Spezifikation ist eine weitere Abzweigung im Garten der Pfade. Wenn dein Hauptprädiktor signifikant wird, bekommst du das Abstract des Papers, das du jetzt schreiben könntest.">A regression playground for AfD vote share: 400 German districts at the 2013 to 2025 federal elections, or the 16 states at federal and Landtag elections. Choose predictors and fixed effects, and keep an eye on the counter: every new specification is another fork in the garden. If your main predictor comes out significant, you get the abstract of the paper you could now write.</p>
+    <p data-de="Wähle einen Prädiktor, Kontrollvariablen und fixe Effekte und drücke „Modell rechnen“. Jede neue Spezifikation zählt mit; ein signifikantes Ergebnis bringt dir das Abstract des Papers, das du jetzt schreiben könntest.">Pick a predictor, controls and fixed effects, and press Run model. Every new specification is counted, and a significant result earns you the abstract of the paper you could now write.</p>
   </div>
 </header>
 
-<nav class="tabs" aria-label="Sections"><div class="wrap row"><a href="#play" id="t-play" data-de="Spielplatz">Playground</a><a href="#about" id="t-about" data-de="Über">About</a><a href="#data" id="t-data" data-de="Datenquellen">Data sources</a><button type="button" class="lang" id="langBtn" lang="de">Deutsch</button></div></nav>
+<nav class="tabs" aria-label="Sections"><div class="wrap row"><a href="#play" id="t-play" data-de="Spielplatz">Playground</a><a href="#about" id="t-about" data-de="Über">About</a><a href="#data" id="t-data" data-de="Datenquellen">Data sources</a><span class="counter" aria-live="polite"><b id="nSpecs">0</b><span data-de="Spezifikationen ausprobiert">specifications tried</span><button type="button" id="reset2" class="reset2" data-de="zurücksetzen">reset</button></span><button type="button" class="lang" id="langBtn" lang="de">Deutsch</button></div></nav>
 <div id="v-play">
 <main class="band">
   <div class="wrap grid">
     <form class="panel" id="ctl" autocomplete="off">
+      <button type="button" id="sheetBtn" class="sheetbtn" aria-expanded="false" aria-controls="ctl"><span data-de="Modell-Einstellungen">Model settings</span> <span aria-hidden="true" class="chev">▴</span></button>
       <fieldset>
         <legend data-de="Ebene und Wahl">Level and election</legend>
         <select id="level" aria-label="Level and election">
@@ -169,12 +198,16 @@ footer.band{background:var(--field);color:#d7e6d4;font-size:14px}
         </select>
         <div class="row" style="margin-top:8px" id="yrs"></div>
       </fieldset>
+      <div class="runbar">
+        <button type="submit" id="runBtn" class="run" data-de="Modell rechnen">Run model</button>
+        <span class="small" id="runHint" aria-live="polite"></span>
+      </div>
       <div class="row">
         <button type="button" id="reset" class="ghost" data-de="Zähler zurücksetzen">Reset counter</button>
       </div>
     </form>
 
-    <section aria-label="Results">
+    <section aria-label="Results" id="resSec">
       <div class="verdict">
         <div>
           <div class="big" id="vBig">…</div>
@@ -182,7 +215,7 @@ footer.band{background:var(--field);color:#d7e6d4;font-size:14px}
         </div>
         <div class="small" id="vStars" style="text-align:right"></div>
       </div>
-      <div class="nums" id="nums"></div>
+      <div class="ci" id="nums"></div>
       <svg id="plot" role="img" aria-label="Partial regression plot"></svg>
       <p class="small" id="plotNote" data-de="Jeder Punkt ist eine Beobachtung, nachdem für fixe Effekte und Kovariaten kontrolliert wurde; die Linie ist die geschätzte Steigung.">Each dot is one observation after the fixed effects and covariates are controlled for; the line is the estimated slope.</p>
       <div class="tbl"><table class="stack" id="coefs"></table></div>
@@ -621,7 +654,21 @@ const FE_L = { ags: ['district', 'Kreis'], year: ['year', 'Jahr'], st: ['state',
 const SE_LABEL = k => SE_L[k] ? tr(...SE_L[k]) : k, FE_LABEL = k => tr(...FE_L[k]);
 let last = null;
 
+let stale = false;
+function markStale() {
+  stale = true;
+  $('resSec').classList.add('stale');
+  $('runBtn').classList.add('pending');
+  $('runHint').textContent = tr('Settings changed: press Run model to estimate.', 'Einstellungen geändert: „Modell rechnen“ drücken.');
+}
+function clearStale() {
+  stale = false;
+  $('resSec').classList.remove('stale');
+  $('runBtn').classList.remove('pending');
+  $('runHint').textContent = '';
+}
 function update(countIt = true) {
+  clearStale();
   const s = readSpec();
   const fv = VK[s.focal];
   $('focalNote').innerHTML = `${esc(unitOf(fv))} · ${esc(srcOf(fv.src))}`;
@@ -630,7 +677,7 @@ function update(countIt = true) {
     $('vBig').textContent = shortOf(fv) + ': ' + (r.error ? tr('No estimate', 'Keine Schätzung') : tr('Absorbed', 'Absorbiert'));
     $('vBig').className = 'big';
     $('vWhat').textContent = r.error || tr(`${lab(fv)} does not vary once the fixed effects are in: it is absorbed.`, `${lab(fv)} variiert nicht mehr, sobald die fixen Effekte drin sind: Die Variable wird absorbiert.`);
-    $('nums').innerHTML = ''; $('coefs').innerHTML = ''; $('paperSlot').innerHTML = ''; $('rcode').innerHTML = '';
+    $('nums').innerHTML = ''; $('nums').className = 'ci'; $('nums').hidden = true; $('coefs').innerHTML = ''; $('paperSlot').innerHTML = ''; $('rcode').innerHTML = '';
     $('plot').innerHTML = '';
     last = null;
     return;
@@ -641,6 +688,7 @@ function update(countIt = true) {
   const key = specKey(s);
   if (countIt && !tried.has(key)) { record(s, st, r.n); saveTried(); }
   last = { s, r, st, j };
+  $('nums').hidden = false;
   $('vBig').textContent = shortOf(fv) + ': ' + (st.b > 0 ? tr('Positive', 'Positiv') : tr('Negative', 'Negativ')) + ', ' + (sig ? tr('significant', 'signifikant') : tr('not significant', 'nicht signifikant'));
   $('vBig').className = 'big' + (sig ? ' sig' : '');
   const pTxt = st.p < 0.0001 ? loc('p < 0.0001') : 'p = ' + fmtP(st.p);
@@ -648,13 +696,11 @@ function update(countIt = true) {
   const outTxt = s.logy ? tr(`${fmt(st.b * 100, 2)}% change in AfD share`, `${fmt(st.b * 100, 2)} % Veränderung des AfD-Anteils`) : tr(`${fmt(st.b, 3)} percentage points of AfD vote share`, `${fmt(st.b, 3)} Prozentpunkten AfD-Stimmenanteil`);
   $('vWhat').textContent = tr(`${lab(fv)}: ${unitTxt} more goes with ${outTxt} (${pTxt}).`, `${lab(fv)}: ${unitTxt} mehr geht einher mit ${outTxt} (${pTxt}).`);
   $('vStars').innerHTML = `${s.fe.length ? tr('', 'Fixe Effekte: ') + s.fe.map(FE_LABEL).join(' + ') + tr(' FE', '') : tr('no fixed effects', 'keine fixen Effekte')}<br>${tr('SE', 'SE')} ${SE_LABEL(s.se)}`;
-  const nums = [
-    [fmt(st.b, 4), tr('estimate', 'Schätzwert')],
-    [fmt(st.s, 4), tr('standard error', 'Standardfehler')],
-    [fmtP(st.p), tr('p-value', 'p-Wert')],
-    [`${r.n}`, tr('observations', 'Beobachtungen') + (s.se.startsWith('cl') ? ', ' + r.G[s.se.slice(3)] + tr(' clusters', ' Cluster') : '')]
-  ];
-  $('nums').innerHTML = nums.map(([b, l]) => `<div><b>${esc(b)}</b><span>${esc(l)}</span></div>`).join('');
+  const span = Math.max(Math.abs(st.lo), Math.abs(st.hi), 1e-9) * 1.12, px = v => (50 + 50 * v / span).toFixed(2) + '%';
+  $('nums').className = 'ci' + (sig ? ' sig' : '');
+  $('nums').innerHTML = `<div class="head"><div class="est">${esc(fmt(st.b, 3))}<small>${tr('95% CI', '95-%-KI')} [${esc(fmt(st.lo, 3))}${tr(', ', '; ')}${esc(fmt(st.hi, 3))}]</small></div><div class="meta">SE ${esc(fmt(st.s, 4))} · ${esc(pTxt)}</div></div>
+    <div class="track" role="img" aria-label="${tr('Estimate with 95% confidence interval, relative to zero', 'Schätzwert mit 95-%-Konfidenzintervall, relativ zu null')}"><div class="axis"></div><div class="zero" style="left:50%"></div><div class="bar" style="left:${px(st.lo)};width:calc(${px(st.hi)} - ${px(st.lo)})"></div><div class="dot" style="left:${px(st.b)}"></div></div>
+    <div class="meta">${tr(sig ? 'The interval excludes zero.' : 'The interval includes zero.', sig ? 'Das Intervall schließt null aus.' : 'Das Intervall schließt null ein.')} ${r.n} ${tr('observations', 'Beobachtungen')}${s.se.startsWith('cl') ? ', ' + r.G[s.se.slice(3)] + tr(' clusters', ' Cluster') : ''}.</div>`;
   $('coefs').innerHTML = `<thead><tr><th>${tr('Predictor', 'Prädiktor')}</th><th class="n">${tr('Estimate', 'Schätzwert')}</th><th class="n">SE</th><th class="n">${tr('95% CI', '95-%-KI')}</th><th class="n">p</th></tr></thead><tbody>` +
     r.names.map((k, i) => { const x = stat(r, s.se, i); return `<tr><td>${esc(lab(VK[k]))}</td><td class="n">${fmt(x.b, 4)}</td><td class="n">${fmt(x.s, 4)}</td><td class="n">[${fmt(x.lo, 3)}${tr(', ', '; ')}${fmt(x.hi, 3)}]</td><td class="n">${fmtP(x.p)}</td></tr>`; }).join('') +
     `</tbody>`;
@@ -662,6 +708,7 @@ function update(countIt = true) {
   drawPlot();
   renderPaper();
   renderForks();
+  drawCurve();
   $('nSpecs').textContent = tried.size;
 }
 
@@ -721,6 +768,18 @@ function drawPlot() {
 // ---------- satire ----------
 let abstractNo = 0;
 function pick(arr, r) { return arr[Math.floor(r() * arr.length)]; }
+const FRAMES = [
+  { en: ['economic anxiety and pocketbook voting', 'material insecurity'], de: ['ökonomische Verunsicherung und Pocketbook Voting', 'materielle Unsicherheit'] },
+  { en: ['the politics of resentment and “places left behind”', 'a place falling behind'], de: ['die Politik des Ressentiments und „abgehängte Regionen“', 'einen abgehängten Ort'] },
+  { en: ['subjective social status and status threat', 'declining social standing'], de: ['subjektiven sozialen Status und Statusbedrohung', 'sozialen Abstieg'] },
+  { en: ['nostalgic deprivation', 'the loss of a better past'], de: ['nostalgische Deprivation', 'den Verlust einer besseren Vergangenheit'] },
+  { en: ['cultural backlash', 'a rapidly changing local way of life'], de: ['kulturellen Backlash', 'einen sich rasch wandelnden lokalen Lebensstil'] },
+  { en: ['the retreat of the state from peripheral regions', 'public neglect'], de: ['den Rückzug des Staates aus peripheren Regionen', 'staatliche Vernachlässigung'] },
+  { en: ['civic decline and social isolation', 'fraying local ties'], de: ['zivilgesellschaftlichen Niedergang und soziale Isolation', 'erodierende lokale Bindungen'] },
+  { en: ['relative deprivation', 'falling behind one’s neighbours'], de: ['relative Deprivation', 'das Zurückfallen hinter die Nachbarn'] },
+  { en: ['place-based identity and rural consciousness', 'a threatened local identity'], de: ['ortsgebundene Identität und ländliches Bewusstsein', 'eine bedrohte lokale Identität'] },
+  { en: ['loss aversion and negativity bias in retrospective voting', 'recent local losses'], de: ['Verlustaversion und Negativitätsverzerrung im retrospektiven Wählen', 'jüngste lokale Verluste'] }
+];
 function renderPaper() {
   const slot = $('paperSlot');
   if (!last) { slot.innerHTML = ''; return; }
@@ -753,6 +812,8 @@ function renderPaper() {
   const kreis = s.level === 'kreis';
   const twfe = (kreis ? s.fe.includes('ags') : s.fe.includes('st')) && s.fe.some(f => ['year', 'sy', 'cycle'].includes(f));
   let opener, theory, design, robust, close, kws;
+  const fr = [...FRAMES].sort(() => rnd() - 0.5), F1 = fr[0][de ? 'de' : 'en'], F2 = fr[1][de ? 'de' : 'en'];
+  const up = st.b > 0;
   if (!de) {
     const yrs = s.level === 'LTW' ? 'every Landtag election since 2013' : s.level === 'BTW' ? 'four federal elections (2013–2025)' : s.years.length === 4 ? 'four federal elections (2013–2025)' : `the ${s.years.join(', ')} federal elections`;
     const fe = twfe ? 'a two-way fixed-effects (difference-in-differences) design' : s.fe.length ? `${s.fe.map(FE_LABEL).join(' and ')} fixed effects` : 'a pooled cross-section';
@@ -761,16 +822,28 @@ function renderPaper() {
     const sample = { all: `German ${unitW}`, west: `West German ${unitW}`, east: `East German ${unitW}`, rural: 'German Landkreise' }[s.sample];
     opener = pick([
       `Why do some places vote for the radical right? Existing explanations emphasise economic and cultural grievances but neglect ${varName}.`,
+      `A growing literature links the rise of the AfD to ${F1[0]}. We identify an unexpected channel: ${varName}.`,
+      `Radical-right support is often explained by grievances that are hard to observe. We study one that is easy to count: ${varName}.`,
       `Scholars of the radical right have overlooked a powerful yet mundane determinant of electoral behaviour: ${varName}.`,
       `While the literature on the AfD has focused on unemployment, migration and the East–West divide, the role of ${varName} remains a blind spot.`
     ], rnd);
-    theory = `Drawing on ${m1}, we argue that ${varName} ${st.b > 0 ? 'fuels' : 'dampens'} support for the Alternative für Deutschland (AfD).`;
+    theory = pick([
+      `Drawing on ${m1}, we argue that ${varName} ${up ? 'fuels' : 'dampens'} support for the Alternative für Deutschland (AfD).`,
+      `Building on theories of ${F1[0]} and on ${m1}, we argue that ${varName} ${up ? 'makes ' + F1[1] + ' locally visible, raising' : 'cushions ' + F1[1] + ', lowering'} support for the Alternative für Deutschland (AfD).`,
+      `We theorise ${varName} as a local signal of ${F1[1]}. Combining work on ${F1[0]} with ${m1}, we expect it to ${up ? 'increase' : 'reduce'} support for the Alternative für Deutschland (AfD).`,
+      `Our argument links ${F1[0]} and ${F2[0]}. Drawing on ${m1}, we argue that ${varName} ${up ? 'turns diffuse discontent into' : 'weakens'} support for the Alternative für Deutschland (AfD).`
+    ], rnd);
     design = `Exploiting ${s.fe.includes('ags') ? 'within-district variation' : !kreis && s.fe.includes('st') ? 'within-state variation' : 'variation'} across ${r.n} observations of ${sample} over ${yrs} ${twfe ? 'in' : 'with'} ${fe}, we show that a one-standard-deviation increase in ${varName} is associated with a ${effTxt} ${st.b > 0 ? 'increase' : 'decrease'} in AfD vote share (${pTxt}).`;
-    robust = pick([`The result is robust to a range of alternative specifications.`, `The finding survives an extensive battery of robustness checks.`, `Results hold across specifications and are unlikely to be driven by omitted variables.`], rnd);
+    robust = pick([`The result is robust to a range of alternative specifications.`, `Placebo tests on lagged outcomes and leave-one-state-out estimates support a causal interpretation.`, twfe ? `Event-study estimates show no evidence of pre-trends.` : `Sensitivity analyses suggest that an omitted confounder would need to be implausibly strong to explain the result away.`, `The finding survives an extensive battery of robustness checks.`, `Results hold across specifications and are unlikely to be driven by omitted variables.`], rnd);
     close = pick([
       `Our findings suggest that ${isFruit ? 'agricultural shocks' : varName} deserve more attention in explanations of radical-right support.`,
       `The results highlight how seemingly apolitical local conditions shape electoral behaviour.`,
-      `The study opens a new research agenda on the ${isFruit ? 'agricultural' : 'local'} roots of populism.`
+      `The study opens a new research agenda on the ${isFruit ? 'agricultural' : 'local'} roots of populism.`,
+      `We contribute to research on ${F1[0]} by identifying a novel, place-based source of radical-right support.`,
+      `More broadly, the paper advances our understanding of how ${F1[0]} translates into votes.`,
+      `The article bridges the literatures on ${F1[0]} and ${F2[0]}.`,
+      `The findings suggest that strategies against the radical right should look beyond migration and towards ${varName}.`,
+      `These results add ${varName} to the growing list of local shocks that shape support for the radical right.`
     ], rnd);
     kws = [...th.kw].sort(() => rnd() - 0.5).slice(0, 4).concat(['AfD', 'fixed effects']).join(' · ');
   } else {
@@ -780,24 +853,42 @@ function renderPaper() {
     const sample = kreis ? { all: 'deutscher Kreise', west: 'westdeutscher Kreise', east: 'ostdeutscher Kreise', rural: 'deutscher Landkreise' }[s.sample] : { all: 'deutscher Länder', west: 'westdeutscher Länder', east: 'ostdeutscher Länder' }[s.sample];
     opener = pick([
       `Warum wählen manche Orte die radikale Rechte? Bestehende Erklärungen betonen ökonomische und kulturelle Benachteiligung, übersehen aber einen Faktor: ${varName}.`,
+      `Eine wachsende Literatur führt den Aufstieg der AfD auf ${F1[0]} zurück. Wir identifizieren einen unerwarteten Kanal: ${varName}.`,
+      `Rechtspopulistische Unterstützung wird oft mit schwer beobachtbaren Missständen erklärt. Wir untersuchen einen, der sich leicht zählen lässt: ${varName}.`,
       `Die Forschung zur radikalen Rechten hat eine ebenso banale wie wirkmächtige Determinante des Wahlverhaltens übersehen: ${varName}.`,
       `Während sich die AfD-Forschung auf Arbeitslosigkeit, Migration und die Ost-West-Kluft konzentriert, bleibt die Rolle der Variable ${varQ} ein blinder Fleck.`
     ], rnd);
-    theory = `Gestützt auf ${m1} argumentieren wir, dass ${varName} die Unterstützung für die Alternative für Deutschland (AfD) ${st.b > 0 ? 'befeuert' : 'dämpft'}.`;
+    theory = pick([
+      `Gestützt auf ${m1} argumentieren wir, dass ${varName} die Unterstützung für die Alternative für Deutschland (AfD) ${up ? 'befeuert' : 'dämpft'}.`,
+      `Gestützt auf Theorien über ${F1[0]} und auf ${m1} argumentieren wir, dass die Variable ${varQ} ${up ? F1[1] + ' lokal sichtbar macht' : F1[1] + ' abfedert'} und so die Unterstützung für die Alternative für Deutschland (AfD) ${up ? 'erhöht' : 'senkt'}.`,
+      `Wir verstehen die Variable ${varQ} als lokales Signal für ${F1[1]}. Gestützt auf Arbeiten über ${F1[0]} und auf ${m1} erwarten wir, dass sie die Unterstützung für die Alternative für Deutschland (AfD) ${up ? 'steigert' : 'verringert'}.`,
+      `Unser Argument verbindet Forschung über ${F1[0]} und über ${F2[0]}. Gestützt auf ${m1} argumentieren wir, dass die Variable ${varQ} ${up ? 'diffuse Unzufriedenheit in Unterstützung für die Alternative für Deutschland (AfD) verwandelt' : 'die Unterstützung für die Alternative für Deutschland (AfD) schwächt'}.`
+    ], rnd);
     design = `Auf Basis ${s.fe.includes('ags') ? 'der Variation innerhalb der Kreise' : !kreis && s.fe.includes('st') ? 'der Variation innerhalb der Länder' : 'der Variation'} in ${r.n} Beobachtungen ${sample} über ${yrs} und mit ${fe} zeigen wir, dass ein Anstieg der Variable ${varQ} um eine Standardabweichung mit einem ${st.b > 0 ? 'Anstieg' : 'Rückgang'} des AfD-Stimmenanteils um ${effTxt} einhergeht (${pTxt}).`;
-    robust = pick([`Das Ergebnis ist robust gegenüber einer Reihe alternativer Spezifikationen.`, `Der Befund übersteht eine umfangreiche Batterie von Robustheitstests.`, `Die Ergebnisse halten über Spezifikationen hinweg und dürften kaum auf ausgelassene Variablen zurückgehen.`], rnd);
+    robust = pick([`Das Ergebnis ist robust gegenüber einer Reihe alternativer Spezifikationen.`, `Placebotests mit verzögerten Ergebnisvariablen und Leave-one-state-out-Schätzungen stützen eine kausale Interpretation.`, twfe ? `Event-Study-Schätzungen zeigen keine Hinweise auf Vortrends.` : `Sensitivitätsanalysen zeigen, dass ein ausgelassener Störfaktor unplausibel stark sein müsste, um das Ergebnis zu erklären.`, `Der Befund übersteht eine umfangreiche Batterie von Robustheitstests.`, `Die Ergebnisse halten über Spezifikationen hinweg und dürften kaum auf ausgelassene Variablen zurückgehen.`], rnd);
     close = pick([
       `Unsere Befunde legen nahe, dass ${isFruit ? 'Agrarschocks' : 'die Variable ' + varQ} in Erklärungen rechtspopulistischer Unterstützung mehr Aufmerksamkeit verdien${isFruit ? 'en' : 't'}.`,
       `Die Ergebnisse zeigen, wie scheinbar unpolitische lokale Bedingungen das Wahlverhalten prägen.`,
-      `Die Studie eröffnet eine neue Forschungsagenda zu den ${isFruit ? 'agrarischen' : 'lokalen'} Wurzeln des Populismus.`
+      `Die Studie eröffnet eine neue Forschungsagenda zu den ${isFruit ? 'agrarischen' : 'lokalen'} Wurzeln des Populismus.`,
+      `Wir tragen zur Forschung über ${F1[0]} bei, indem wir eine neue, ortsgebundene Quelle rechtspopulistischer Unterstützung identifizieren.`,
+      `Allgemeiner zeigt der Beitrag, wie sich die in der Forschung über ${F1[0]} beschriebenen Mechanismen in Wählerstimmen übersetzen.`,
+      `Der Artikel verbindet die Literaturen über ${F1[0]} und ${F2[0]}.`,
+      `Die Befunde legen nahe, dass Strategien gegen die radikale Rechte über Migration hinaus auch die Variable ${varQ} in den Blick nehmen sollten.`,
+      `Die Ergebnisse fügen die Variable ${varQ} der wachsenden Liste lokaler Schocks hinzu, die rechtspopulistische Unterstützung prägen.`
     ], rnd);
     kws = [...th.kw].sort(() => rnd() - 0.5).slice(0, 4).concat(['AfD', 'fixe Effekte']).join(' · ');
   }
   const journal = pick(de ? JOURNALS_DE : JOURNALS, rnd);
-  slot.innerHTML = `<article class="paper" aria-label="${tr('Mock paper abstract', 'Fiktives Abstract')}">
-    <div class="jr"><span>${esc(journal)} · ${tr('forthcoming', 'im Erscheinen')}</span><span>${tr('Mock abstract, generated from your specification', 'Fiktives Abstract, aus deiner Spezifikation erzeugt')}</span></div>
+  const MON = de ? ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'] : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const d0 = new Date(2026, Math.floor(rnd() * 10), 1 + Math.floor(rnd() * 27)), d1 = new Date(d0.getTime() + (4 + Math.floor(rnd() * 12)) * 864e5);
+  const dstr = d => `${d.getDate()}${de ? '.' : ''} ${MON[d.getMonth()]} ${d.getFullYear()}`;
+  const vol = 40 + Math.floor(rnd() * 30), iss = 1 + Math.floor(rnd() * 4), doi = `10.0000/ba.2026.${1000 + Math.floor(rnd() * 9000)}`;
+  slot.innerHTML = `<p class="mock">${tr('Mock abstract, generated from your specification. The journal, authors and DOI are made up.', 'Fiktives Abstract, aus deiner Spezifikation erzeugt. Zeitschrift, Autor:innen und DOI sind erfunden.')}</p><article class="paper" aria-label="${tr('Mock paper abstract', 'Fiktives Abstract')}">
+    <div class="mast"><span class="jn">${esc(journal)}</span><span class="vol">${tr('Vol.', 'Bd.')} ${vol}, ${tr('No.', 'Nr.')} ${iss} · ${tr('forthcoming', 'im Erscheinen')}</span></div>
+    <div class="kind">${tr('Research article', 'Forschungsartikel')}</div>
     <h3>${esc(title)}</h3>
     <div class="au">${esc(auths)}</div>
+    <div class="dates">${tr('Received', 'Eingereicht')} ${dstr(d0)} · ${tr('Accepted', 'Angenommen')} ${dstr(d1)} · doi:${doi}</div>
     <p class="abs"><b>Abstract.</b> ${esc(opener)} ${esc(theory)} ${esc(design)} ${esc(robust)} ${esc(close)}</p>
     <p class="kw"><b>${tr('Keywords', 'Schlagwörter')}:</b> ${esc(kws)}</p>
     <div class="row"><button type="button" id="regen" class="ghost">${tr('Another abstract', 'Anderes Abstract')}</button><button type="button" id="copyAbs" class="ghost">${tr('Copy abstract', 'Abstract kopieren')}</button><span class="small" id="copied" aria-live="polite"></span></div>
@@ -895,6 +986,16 @@ function drawCurve() {
     });
     yy += 8;
   });
+  const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+  const cur = last && last.s.focal === curve.focal && last.s.level === curve.level ? rows.findIndex(r => r.spec.se === last.s.se && r.spec.sample === last.s.sample && same(r.spec.fe, last.s.fe) && same(r.spec.ctrls, last.s.ctrls) && JSON.stringify(r.spec.years) === JSON.stringify(last.s.years)) : -1;
+  if (cur >= 0) {
+    const x = sx(cur);
+    g = `<rect x="${x - 4}" y="${top - 6}" width="8" height="${H - top}" fill="var(--brown)" opacity=".18"/>` + g + `<circle cx="${x}" cy="${sy(rows[cur].b)}" r="5" fill="none" stroke="var(--brown)" stroke-width="2.5"/>`;
+    const right = x > W - 120;
+    g += `<text x="${right ? x - 9 : x + 9}" y="${top + 6}" text-anchor="${right ? 'end' : 'start'}" style="fill:var(--brown);font-weight:600">${esc(tr('your model', 'dein Modell'))}</text>`;
+  } else if (last) {
+    g += `<text x="${W - R}" y="${top + 6}" text-anchor="end" style="fill:var(--brown)">${esc(tr('your current model is not among these', 'dein aktuelles Modell ist nicht darunter'))}</text>`;
+  }
   svg.innerHTML = g;
 }
 function hackIt() {
@@ -946,7 +1047,7 @@ function setLang(l) {
   buildLevel(keep);
   renderProv();
   curveSummary();
-  if (D) update(false);
+  if (D && !stale) update(false); else if (stale) markStale();
 }
 async function boot() {
   applyLang();
@@ -966,8 +1067,10 @@ async function boot() {
   ST = D.ags.map(a => a.slice(0, 2));
   SY = D.ags.map((a, i) => a.slice(0, 2) + '_' + D.year[i]);
   loadTried();
-  $('ctl').addEventListener('change', e => { if (e.target.id === 'level') buildLevel(); update(); });
-  $('ctrls').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); update(); });
+  $('ctl').addEventListener('change', e => { if (e.target.id === 'level') buildLevel(); if (e.target.id === 'focal') { const fv = VK[$('focal').value]; $('focalNote').innerHTML = `${esc(unitOf(fv))} · ${esc(srcOf(fv.src))}`; } markStale(); });
+  $('ctrls').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); markStale(); });
+  $('ctl').addEventListener('submit', e => { e.preventDefault(); update(); $('ctl').classList.remove('open'); $('sheetBtn').setAttribute('aria-expanded', 'false'); });
+  $('sheetBtn').onclick = () => { const o = $('ctl').classList.toggle('open'); $('sheetBtn').setAttribute('aria-expanded', o ? 'true' : 'false'); };
   $('reset').onclick = $('reset2').onclick = () => { tried.clear(); saveTried(); curve = null; drawCurve(); $('curveSum').textContent = ''; $('curveTitle').textContent = tr('Specification curve', 'Spezifikationskurve'); update(); };
   $('runCurve').onclick = () => { $('curveSum').textContent = tr('Running…', 'Rechne…'); setTimeout(runCurve, 20); };
   $('hackIt').onclick = () => { $('curveSum').textContent = tr('Searching…', 'Suche…'); setTimeout(hackIt, 20); };
